@@ -1,0 +1,178 @@
+{
+  "completed": true,
+  "summary": {
+    "C0_single_shot": {
+      "seed_count": 14.667,
+      "coverage_pct": 91.667,
+      "unique_title_pct": 100.0,
+      "max_pair_overlap": 0.21,
+      "mean_pair_overlap": 0.096,
+      "loop_pairs_ge_050": 0,
+      "support_cast_retention_pct": 100.0,
+      "mood_entropy": 3.721
+    },
+    "C1_naive_committee": {
+      "seed_count": 16,
+      "coverage_pct": 100.0,
+      "unique_title_pct": 100.0,
+      "max_pair_overlap": 0.666,
+      "mean_pair_overlap": 0.152,
+      "loop_pairs_ge_050": 3.667,
+      "support_cast_retention_pct": 100.0,
+      "mood_entropy": 4.0
+    },
+    "C2_counter_era_council": {
+      "seed_count": 16,
+      "coverage_pct": 100.0,
+      "unique_title_pct": 100.0,
+      "max_pair_overlap": 0.385,
+      "mean_pair_overlap": 0.102,
+      "loop_pairs_ge_050": 0,
+      "support_cast_retention_pct": 100.0,
+      "mood_entropy": 1.783
+    }
+  },
+  "results": [
+    {
+      "method": "C0_single_shot",
+      "genre": "anomaly_horror",
+      "elapsed_sec": 28.5,
+      "metrics": {
+        "seed_count": 12,
+        "coverage_pct": 75.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 0.2,
+        "mean_pair_overlap": 0.097,
+        "loop_pairs_ge_050": 0,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 3.585
+      }
+    },
+    {
+      "method": "C1_naive_committee",
+      "genre": "anomaly_horror",
+      "elapsed_sec": 37.2,
+      "metrics": {
+        "seed_count": 16,
+        "coverage_pct": 100.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 1.0,
+        "mean_pair_overlap": 0.261,
+        "loop_pairs_ge_050": 9,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 4.0
+      }
+    },
+    {
+      "method": "C2_counter_era_council",
+      "genre": "anomaly_horror",
+      "elapsed_sec": 111.4,
+      "gatekeeper_verdict": "PASS",
+      "audition_spark": "【创世盲演试镜火花（许雾 × 林缺）】\n- 许雾：（抬手把袖口往下扯了扯，遮住半截手腕） 别盯着那面墙看，看着多晦气。我刚才……随便说了句胡话，你信就信，不信拉倒。\n- 林缺：（低头把断墨笔帽转了一圈，笔尖红渍蹭在袖口） 墙不记得，我替你记着。\n- 许雾：（手指无意识抠了抠袖口）我刚才那话就是瞎咧咧，墙又不通灵，你较真个什么劲？（抬眼瞥见红渍）啧，手别抖，写歪了算谁的账？\n- 林缺：（把断墨笔往袖口里一塞，指尖抹掉红渍）墙记不住，我记着。你手别抖，写歪了算谁的账？",
+      "metrics": {
+        "seed_count": 16,
+        "coverage_pct": 100.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 0.383,
+        "mean_pair_overlap": 0.092,
+        "loop_pairs_ge_050": 0,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 1.764
+      }
+    },
+    {
+      "method": "C0_single_shot",
+      "genre": "hard_scifi",
+      "elapsed_sec": 29.8,
+      "metrics": {
+        "seed_count": 16,
+        "coverage_pct": 100.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 0.227,
+        "mean_pair_overlap": 0.085,
+        "loop_pairs_ge_050": 0,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 3.578
+      }
+    },
+    {
+      "method": "C1_naive_committee",
+      "genre": "hard_scifi",
+      "elapsed_sec": 33.9,
+      "metrics": {
+        "seed_count": 16,
+        "coverage_pct": 100.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 0.465,
+        "mean_pair_overlap": 0.089,
+        "loop_pairs_ge_050": 0,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 4.0
+      }
+    },
+    {
+      "method": "C2_counter_era_council",
+      "genre": "hard_scifi",
+      "elapsed_sec": 162.2,
+      "gatekeeper_verdict": "PASS_WITH_NOTES",
+      "audition_spark": "【创世盲演试镜火花（陆桁 × 苏青）】\n- 陆桁：把外套拉链往下拽两格，往旁边的旧管线蹭了蹭：“这破地方的风比我还阴，别冻着。”\n- 苏青：（把外套拉链猛地拉到最底，故意蹭着管线上的铁锈） 冻死也比听你废话强！别以为给我递个破外套就能收买审计员。\n- 陆桁：（把抓钩在舱壁蹭出火星，低头护住怀里那包没拆的暖宝宝） “省下的电费够你买十双新鞋。别冻着，审计员不伺候死人。”\n- 苏青：（把暖宝宝拍回他怀里）谁稀罕你施舍的破铁片！……啧，这破管子烫手，别把老娘刚洗好的审计单给烤糊了！",
+      "metrics": {
+        "seed_count": 16,
+        "coverage_pct": 100.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 0.326,
+        "mean_pair_overlap": 0.088,
+        "loop_pairs_ge_050": 0,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 1.883
+      }
+    },
+    {
+      "method": "C0_single_shot",
+      "genre": "xianxia_intrigue",
+      "elapsed_sec": 38.2,
+      "metrics": {
+        "seed_count": 16,
+        "coverage_pct": 100.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 0.203,
+        "mean_pair_overlap": 0.105,
+        "loop_pairs_ge_050": 0,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 4.0
+      }
+    },
+    {
+      "method": "C1_naive_committee",
+      "genre": "xianxia_intrigue",
+      "elapsed_sec": 38.4,
+      "metrics": {
+        "seed_count": 16,
+        "coverage_pct": 100.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 0.532,
+        "mean_pair_overlap": 0.105,
+        "loop_pairs_ge_050": 2,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 4.0
+      }
+    },
+    {
+      "method": "C2_counter_era_council",
+      "genre": "xianxia_intrigue",
+      "elapsed_sec": 115.5,
+      "gatekeeper_verdict": "PASS",
+      "audition_spark": "【创世盲演试镜火花（谢青砚 × 司理）】\n- 谢青砚：指尖搓了搓袖口那枚磨得发亮的铜钱，眼皮都不抬。 “喂，新来的这印子没字吧？我这儿可记着账，你刚才吞的灵力，得按市场价补两斤灵石。”\n- 司理：（咔嚓又磕了半粒瓜子）“补就补！你账本上哪页记着‘灵力’这价？那玩意儿不流通，别拿你那铜钱糊弄我。”\n- 谢青砚：（把袖口铜钱往桌沿一磕，发出清脆的声响）“不流通？行，那这半斤灵力算你欠我的，等哪天你成了‘金主’，咱再按‘利息’算总账。”\n- 司理：（手背在桌下偷偷掐了掐掌心，把刚磕剩下的瓜子皮往桌角一蹭）“利息？行啊，那你先把这印子给我收好，别哪天它自己张嘴咬你肉，到时候可别赖账！”",
+      "metrics": {
+        "seed_count": 16,
+        "coverage_pct": 100.0,
+        "unique_title_pct": 100.0,
+        "max_pair_overlap": 0.446,
+        "mean_pair_overlap": 0.127,
+        "loop_pairs_ge_050": 0,
+        "support_cast_retention_pct": 100.0,
+        "mood_entropy": 1.703
+      }
+    }
+  ]
+}

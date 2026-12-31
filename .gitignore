@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.gguf
+*.bin
+*.log
+storage/
+tmp/
+.DS_Store
+Thumbs.db
+counter_era_paper/logs/

@@ -1,0 +1,250 @@
+% COUNTER-ERA (V5.6) -- ACL / EMNLP System Demonstrations / COLM Manuscript
+% Compiles cleanly out-of-the-box on Overleaf & arXiv (two-column ACL geometry).
+% For official ARR submission, swap \documentclass + geometry with \usepackage[review]{acl}.
+\documentclass[11pt,a4paper,twocolumn]{article}
+
+\usepackage[top=2.3cm,bottom=2.3cm,left=1.8cm,right=1.8cm,columnsep=0.65cm]{geometry}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!65!black,
+    citecolor=blue!65!black,
+    urlcolor=blue!65!black
+}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{6pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+\setlist{nosep,leftmargin=*}
+
+\title{\textbf{COUNTER-ERA: Overcoming Long-Horizon Prose Collapse in 9B Local LLMs via Closed-CoT Cadence Injection, Pink-Elephant Logit Shielding, and Asymmetric Blind Actor Rehearsal}}
+
+\author{
+  \textbf{COUNTER-ERA Research Team} \\
+  Independent Open-Source Narrative Systems Lab \\
+  \url{https://github.com/catcoffee0113/counter-era}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Generating coherent, human-textured fiction beyond $100{,}000$ characters on a single consumer GPU remains an open challenge: compact $7\text{--}9\text{B}$ models rapidly succumb to \emph{long-horizon prose collapse}---accumulating repetitive simile crutches, em-dash spikes, plot-looping volume outlines, flat mono-voice dialogue, and continuity hallucinations. Counterintuitively, we show that standard prompt-level prohibitions (``avoid similes and AI clich\'es'') backfire via an ironic-monitoring effect we term the \textbf{Pink-Elephant Paradox}, failing to suppress similes significantly ($p=0.060$) while triggering \textbf{Negative-Prompt Voice Collapse} (dialogue share drops $-66.9\%$, $p=0.0001$) and full-chapter dialogue loops ($\text{Distinct-2}$ falling to $0.348$). We present \textbf{COUNTER-ERA (V5.6)}, a zero-API-cost cognitive architecture running on a single $8$\,GB RTX~5060 GPU that couples: (1) an \emph{Adversarial Deadlock Genesis Council} with pre-volume blind auditions, (2) a $0$\,ms \emph{Dynamic Lorebook} with retired-prop cooling, (3) \emph{Zero-Reload Dual-9B Synergy} running information-isolated blind actor rehearsals on hot Native-9B before prose rendering on Writing-DPO-9B, (4) \emph{Closed-CoT CC0 Cadence Injection} paired with a $-12.0$ \emph{Pink-Elephant Logit Shield}, and (5) minimal-intervention surgical auditing. Across $45$ mechanism probes, $54$ controlled cross-genre chapters, $3\times 16$-chapter volume councils, and a $101$-chapter ($311{,}698$-word) live production corpus ($98/98$ platform safety/format audit passes), COUNTER-ERA achieves $0/27$ anchor leaks, $-86.5\%$ similes ($p=0.0026$), $-93.1\%$ ``not-but'' templates ($p=0.0012$), $-100\%$ brick-wall paragraphs, $-95.9\%$ structural glitches ($p=0.0002$), and $0$ macro plot loops at $33.8$\,s/chapter ($+18.6\%$ overhead). All CC0 benchmarks, code, and logs are released for full reproducibility.
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Recent advances in hierarchical planning \citep{yang-etal-2022-re3,yang-etal-2023-doc} and preference-tuned language models \citep{rafailov-etal-2023-dpo} have enabled frontier cloud APIs to draft fluent short stories. Yet sustaining book-scale serial fiction ($100+$ chapters, $>300{,}000$ characters) entirely on a single consumer-grade local GPU ($8$\,GB VRAM, $\$0$ marginal API cost) exposes severe, compounding pathologies that rarely surface in single-page evaluations \citep{chakrabarty-etal-2024-art}.
+
+Through an empirical post-mortem of $101$ production chapters ($311{,}698$ pure words / $>365{,}000$ platform characters) generated locally on a single RTX~5060 with quantized $9\text{B}$ Qwen3.5 models \citep{qwen-2025-qwen3}, we isolate five coupled failure modes of long-horizon small-LLM storytelling:
+\begin{enumerate}
+    \item \textbf{Long-Horizon Prose Entropy Drift.} Even with strong system prompts, simile crutches (e.g., ``\textit{xiangshi}'', like/as if) nearly double across volumes ($3.64/\text{ch}$ in Vol~1 $\to 7.12/\text{ch}$ in Vol~3), accompanied by recurring body-tick motifs (``wrist'' $4.57/\text{ch}$) and mobile-hostile brick-wall paragraphs ($>140$ chars).
+    \item \textbf{The Pink-Elephant Paradox \& Voice Collapse.} Borrowing from ironic process theory \citep{wegner-1994-ironic}, instructing a $9\text{B}$ model ``do not use similes, em-dashes, or clich\'es'' activates prohibited lexical neighborhoods and induces defensive, flattened exposition: in Experiment~1, negative-ban prompting collapses dialogue share by $66.9\%$ ($28.4\%\to 9.4\%$, $p=0.0001$); in full chapters (Experiment~2), it provokes a $+32.3\%$ em-dash rebound ($3.96\to 5.24/1\text{k}$) and verbatim dialogue loops ($\text{Distinct-2}=0.682$, min $0.348$).
+    \item \textbf{Macro Plot-Loop Collapse.} While single-shot volume planning truncates early ($91.7\%$ chapter coverage), naive multi-agent committees suffer severe self-imitation ($3.67$ chapter pairs $\ge 0.50$ bigram overlap per $16$-chapter volume, peaking at $1.000$ identical duplicates).
+    \item \textbf{Mono-Model Dialogue Flattening.} When one model writes both sides of a private confrontation from shared context, characters lose information asymmetry and subtext; meanwhile, writing-DPO fine-tunes degenerate into repetition loops under short-turn roleplay.
+    \item \textbf{Retired-Prop Ghosting \& Micro-Glitches.} Over dozens of chapters, small models resurrect shattered or discarded items and accumulate formatting, gender, and seam-inversion glitches.
+\end{enumerate}
+
+To address all five failure modes without cloud APIs or parameter retraining, we introduce \textbf{COUNTER-ERA (V5.6)}, a modular single-GPU Dual-$9\text{B}$ cognitive architecture (Figure~\ref{fig:arch}) featuring an interactive local studio for live state and rehearsal inspection. Our contributions are fourfold:
+\begin{itemize}
+    \item \textbf{Mechanism Discovery (Exp.~1).} We provide statistically verified proof of both the Pink-Elephant Paradox and \emph{Negative-Prompt Voice Collapse} in $9\text{B}$ local generation, showing that injecting a $350\text{--}460$ character CC0 human cadence slice inside the closed \texttt{<think>} tail plus a $-12.0$ token-level logit shield suppresses similes by $95.1\%$ ($p=0.0002$) while expanding dialogue $5.0\times$ over negative prompting ($46.8\%$ vs.\ $9.4\%$, $p=0.0001$).
+    \item \textbf{Zero-Reload Dual-9B Architecture (Section~\ref{sec:method}).} We combine an Adversarial Deadlock Genesis Council, a $0$\,ms Dynamic Lorebook, hot-VRAM Native-$9\text{B}$ Asymmetric Blind Actor Rehearsal, Writing-DPO-$9\text{B}$ Closed-CoT shielded drafting, and minimal-intervention surgical patching within an $8$\,GB VRAM envelope at $33.8$\,s/chapter.
+    \item \textbf{Cross-Genre Controlled Ablations \& Longitudinal Evidence (Exps.~2--4).} Using $100\%$ original CC0 clean-room anchors and three distinct genres (Rules-Horror, Hard Sci-Fi, Classical Xianxia), we isolate each component's causal effect across $54$ controlled chapters and corroborate them against $101$ real-world production chapters ($98/98$ platform safety/format audit passes).
+    \item \textbf{Mechanistic Error Analysis (Section~\ref{sec:error}).} We expose two subtle failure modes---prefix-copy dominance over soft $-2.8$ retired-prop cooling and residual beat-instruction meta-leakage---offering actionable lessons for future constrained decoding systems.
+\end{itemize}
+
+% ============================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Hierarchical Long-Form Story Generation.}
+Early neural storytelling decoupled premise planning from surface realization via hierarchical generation \citep{fan-etal-2018-hierarchical} and plan-and-write pipelines \citep{yao-etal-2019-plan}. Modern LLM pipelines extend horizon length through recursive reprompting and revision (\textsc{Re3}; \citealp{yang-etal-2022-re3}), detailed outline control (\textsc{DOC}; \citealp{yang-etal-2023-doc}), and hierarchical script co-writing (\textsc{Dramatron}; \citealp{mirowski-etal-2023-cowriting}). Whereas these systems rely on large proprietary APIs and focus primarily on plot coherence across $2\text{--}10\text{k}$ words, COUNTER-ERA targets $>300\text{k}$-character serial fiction on a single consumer $8$\,GB GPU and directly tackles prose-level AI-slop drift, macro plot-looping, and mobile cadence.
+
+\paragraph{Decoding-Time Control and Negative Constraints.}
+Neural text degeneration under naive sampling \citep{holtzman-etal-2020-curious} motivated decoding-time control via attribute gradients (\textsc{PPLM}; \citealp{dathathri-etal-2020-plug}) and generative discriminators (\textsc{GeDi}; \citealp{krause-etal-2021-gedi}). Recent evaluations demonstrate that LLM prose still suffers from pervasive stylistic clich\'es and ``AI-slop'' detectable by human readers \citep{chakrabarty-etal-2024-art}. Our work bridges classic ironic-monitoring psychology \citep{wegner-1994-ironic} with modern reasoning traces \citep{wei-etal-2022-chain,deepseek-2025-r1}, replacing brittle negative prompts with positive cadence transfer inside closed \texttt{<think>} blocks guarded by token-level \texttt{logit\_bias}.
+
+\paragraph{Multi-Agent Roleplay and Character Simulation.}
+Simulating distinct personas with private memories enables emergent social dynamics \citep{park-etal-2023-generative,shanahan-etal-2023-roleplay,shao-etal-2023-character}. COUNTER-ERA adapts information-isolated roleplay into a lightweight $6$-beat \emph{Asymmetric Blind Actor Rehearsal} that rides on the already-hot planning weights (Native-$9\text{B}$) before handing dramatic dialogue skeletons to a specialized prose renderer (Writing-DPO-$9\text{B}$).
+
+% ============================================================================
+\section{The COUNTER-ERA (V5.6) Architecture}
+\label{sec:method}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
+    \caption{\textbf{COUNTER-ERA (V5.6) Single-GPU Dual-9B Cognitive Architecture.} Stage 1--2 runs macro planning, dynamic lorebook lookups, and $6$-beat asymmetric blind actor rehearsal on hot Native Qwen3.5-9B (\texttt{Q4\_K\_M}) with zero extra reload; Stage 3 swaps once to Writing-DPO-9B (\texttt{Q4\_K\_S}) for Closed-CoT CC0 cadence injection and Pink-Elephant Logit Shielding; Stage 4 applies $0$\,ms deterministic hygiene and $\le 3$ guarded local micro-patches.}
+    \label{fig:arch}
+\end{figure*}
+
+Figure~\ref{fig:arch} illustrates the four-stage COUNTER-ERA pipeline designed to fit comfortably inside an $8$\,GB consumer GPU via single-swap model scheduling between a general reasoning/roleplay checkpoint (\textbf{Native-9B}, \texttt{Qwen3.5-9B-Q4\_K\_M}) and a prose-specialized preference checkpoint (\textbf{Writing-DPO-9B}, \texttt{Qwen3.5-9B-Writing-DPO-Q4\_K\_S}).
+
+\subsection{Macro Layer: Adversarial Deadlock Genesis Council}
+Standard single-prompt outlining truncates long volumes, while cooperative multi-agent brainstorming converges onto repetitive tropes. COUNTER-ERA structures volume planning ($16\text{--}24$ chapters) around three mechanisms:
+\begin{enumerate}
+    \item \textbf{Adversarial Deadlock Framing.} Three specialized $9\text{B}$ sub-minds (Plot Architect, Conflict Escalator, Editorial Gatekeeper) operate under mutually incompatible hard constraints (e.g., strict rejection of formulaic escalation, mandatory returning supporting cast, and zero identical episode mechanics), forcing divergent structural solutions.
+    \item \textbf{Pre-Volume Blind Chemistry Audition.} Before emitting the beat sheet, two lead actors execute a $4$-turn blind dialogue audition under hidden private agendas; the emergent relational tension (\texttt{audition\_spark}) is injected directly into the volume blueprint.
+    \item \textbf{Mini-Arc Ladder \& All-Pairs Anti-Loop Gate.} Chapters are grouped into $4\times 4$ escalating mini-arcs and verified deterministically by an all-pairs Chinese character bigram Jaccard gate: any chapter pair exceeding overlap $0.50$ triggers targeted regeneration of only the colliding seeds, guaranteeing $100\%$ chapter coverage, unique titles, and $0$ loop pairs.
+\end{enumerate}
+
+\subsection{Meso Layer: Dramatic Author Mind \& 0ms Dynamic Lorebook}
+For each chapter, the \emph{Dramatic Author Mind} expands the macro seed into $3\text{--}5$ causal scene beats while enforcing long-horizon variety quotas learned from our $98$-chapter post-mortem: (i) a $6$-type chapter-ending hook rotation pool (\texttt{comic\_reversal}, \texttt{secret\_reveal}, \texttt{emotional\_bomb}, \texttt{relational\_shift}, \texttt{power\_upgrade}, and \texttt{door\_kick\_in} capped at $\le 1/3$ of chapters), (ii) a prop-free emotional breakthrough scene at least once every $4$ chapters, and (iii) a concrete protagonist capability upgrade every $6$ chapters.
+
+In parallel, a $0$\,ms \textbf{Dynamic Lorebook} indexes world axioms, characters (with private \texttt{hidden\_agenda} and \texttt{speech\_quirk}), and props tagged \texttt{active}, \texttt{retired}, or \texttt{secret}. For each beat, only keyword-triggered active entries are injected into context, while any \texttt{retired} prop not explicitly demanded by the beat automatically registers its subword tokens for conditional logit cooling ($\Delta \ell = -2.8$) during drafting.
+
+\subsection{Zero-Reload Dual-9B Synergy: Asymmetric Blind Actor Rehearsal}
+A key empirical finding during system development was a sharp capability split between checkpoints: Writing-DPO-9B produces natural narrative prose but loops severely in short multi-turn character roleplay, whereas Native-9B excels at sharp, adversarial in-character dialogue. Because Native-9B is already hot in VRAM at the end of Stage~1 planning, COUNTER-ERA executes a $6$-beat \textbf{Asymmetric Blind Actor Rehearsal} ($\approx 9.7$\,s) \emph{before} unloading Native-9B: Actor~A and Actor~B receive only their own private \texttt{hidden\_agenda}, \texttt{speech\_quirk}, and prior spoken lines---never the partner's internal motive. Every turn passes a $0$\,ms \texttt{is\_clean()} anti-loop and cross-chapter \texttt{avoid\_phrases} gate. The resulting subtext-rich dialogue skeleton is then passed to Stage~3 Writing-DPO-9B to render into full narrative prose.
+
+\subsection{Micro Layer: Closed-CoT Cadence Injection \& Pink-Elephant Logit Shield}
+Instead of appending negative stylistic bans to the user prompt, Stage~3 constructs a raw completion prefix ending with a \emph{closed} reasoning trace \texttt{<think>...\,\textlangle anchor\textrangle\,</think>}, placing a $350\text{--}460$ character human cadence anchor immediately before \texttt{</think>} according to the beat's emotional register (e.g., \texttt{banter\_friction}, \texttt{warm\_contrast}, \texttt{undercurrent\_chill}). Because the model attends across the closing tag when sampling narrative tokens, it inherits short rhythmic cadence, plain-water diction, and conversational pacing without explicit stylistic lecturing.
+
+To eliminate cross-story contamination and AI-slop attractors simultaneously, we apply a composite \textbf{Pink-Elephant Logit Shield} via \texttt{llama-server}'s native token-level \texttt{logit\_bias}:
+\begin{equation}
+\tilde{\ell}_t(v) = \ell_t(v) - \lambda_{\text{anc}}\mathbb{I}[v \in \mathcal{V}_{\text{anc}}] - \lambda_{\text{slop}}\mathbb{I}[v \in \mathcal{V}_{\text{slop}}] - \lambda_{\text{ret}}\mathbb{I}[v \in \mathcal{V}_{\text{ret}}] - \lambda_{\text{oh}}(t, v),
+\label{eq:shield}
+\end{equation}
+where $\lambda_{\text{anc}}=12.0$ hard-blocks all non-character-name proper nouns occurring in the CC0 cadence bank ($\mathcal{V}_{\text{anc}}$, $20$ concrete anchor terms); $\lambda_{\text{slop}}$ cools multi-token simile triggers (``\textit{xiangshi}'', ``\textit{xiangshizai}''), em-dashes (\texttt{U+2014}\texttt{U+2014}), and melodramatic clich\'es; $\lambda_{\text{ret}}=2.8$ cools retired props from the Dynamic Lorebook; and $\lambda_{\text{oh}}(t,v)$ escalates dynamic penalties on any body-tick or noun root overheating within a chapter. Every generated block is finalized with a deterministic mobile brick-wall splitter ($\max = 130$ chars at sentence midpoints) and cross-block causal seam lock.
+
+\subsection{Stage 4: Minimal-Intervention Surgical Audit}
+Aggressive full-chapter rewriting re-injects AI-slop. Stage~4 therefore restricts editing to two surgical passes: (1) a $0$\,ms deterministic scrubber normalizing exotic Unicode digits (\texttt{U+06F0--U+06F9}, \texttt{U+0660--U+0669}), stray ASCII quotes, spacing glitches, gender/ID/Latin leaks, and seam inversions while tracking a reader-grounding \emph{Concept Glossary}; and (2) at most $3$ targeted single-paragraph micro-patches per chapter guarded by a four-way acceptance test (length delta, protected entity preservation, non-regression on slop count, and strict locality).
+
+% ============================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\paragraph{Hardware, Models, and Reproducibility.}
+All four experiments ran locally on a single NVIDIA GeForce RTX~5060 ($8$\,GB VRAM, Windows, \texttt{llama-server}, $\$0$ API cost) with deterministic seed base $2026056$, using \texttt{Qwen3.5-9B-Q4\_K\_M} (Stage 1--2 \& Stage 4) and \texttt{Qwen3.5-9B-Writing-DPO-Q4\_K\_S} (Stage 3). To guarantee strict copyright hygiene, we replaced all cadence anchors with $100\%$ original CC0 clean-room slices (\texttt{cc0\_cadence.py}) containing $20$ explicit concrete anchor markers (Appendix~\ref{app:cc0}) so leakage can be measured down to exact zero.
+
+\paragraph{Three-Genre Controlled Benchmark.}
+We authored three original cross-genre fixtures (\texttt{benchmarks.py}): (1) \textbf{Rules-Horror / Anomaly} (first-person, all-female archive cast; retired prop: \textit{Bronze Silence Lock}), (2) \textbf{Hard Sci-Fi / Orbital Salvage} (third-person close, mixed crew; retired prop: \textit{Damaged Mag-Boots}), and (3) \textbf{Classical Xianxia / Sect Intrigue} (third-person close, sect accounting; retired prop: \textit{Shattered Soul Bell}). Each genre specifies a $16$-chapter volume spec for Experiment~3 and $3$ consecutive chapter seeds for Experiment~2 where Chapter~2 is a prop-free private confrontation exercising asymmetric rehearsal.
+
+\paragraph{Automated Metrics and Statistical Testing.}
+We compute: \textbf{Anchor Leaks} (exact occurrences of the $20$ CC0 anchor markers), \textbf{Similes/1k}, \textbf{Not-But/1k} (``\textit{bushi...ershi}'' rhetorical crutches), \textbf{Em-Dash/1k}, \textbf{Clich\'es/1k}, \textbf{Brick Walls/ch} (paragraphs $>140$ chars), \textbf{Avg Para} (chars), \textbf{Dialogue \%}, \textbf{Dialogue Distinct-2} \citep{li-etal-2016-diversity}, and \textbf{Det.\ Glitches/ch} (deterministic scanner hits). For macro planning (Exp.~3), we measure \textbf{Coverage \%}, \textbf{Max All-Pairs Bigram Overlap}, \textbf{Loop Pairs $\ge 0.50$}, \textbf{Supporting-Cast Retention \%}, and \textbf{Mood Entropy $H$}. Significance is assessed via two-sided permutation tests ($10{,}000$ resamples) and $95\%$ bootstrap confidence intervals ($5{,}000$ resamples).
+
+% ============================================================================
+\section{Results and Analysis}
+\label{sec:results}
+
+\subsection{Exp.~1: Pink-Elephant Paradox \& Voice Collapse}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_pink_elephant.pdf}
+    \caption{\textbf{Experiment 1 ($n=45$ controlled continuations across 3 genres).} (a) Negative-ban prompting fails to achieve significance on simile reduction ($p=0.060$), whereas Closed-CoT CC0 injection + Pink-Elephant Logit Shield suppresses similes by $95.1\%$ ($p=0.0002$) and em-dashes by $83.0\%$ ($p=0.0003$) with $0$ anchor leaks. (b) Negative-ban prompting causes severe \emph{Negative-Prompt Voice Collapse} ($28.4\% \to 9.4\%$ dialogue, $p=0.0001$), whereas Closed-CoT + Shield elevates dialogue to $46.8\%$ ($5.0\times$ higher, $p=0.0001$).}
+    \label{fig:exp1}
+\end{figure*}
+
+Table~\ref{tab:exp1} and Figure~\ref{fig:exp1} compare three decoding regimes across $15$ cross-genre continuations per condition ($45$ total) on Writing-DPO-9B. Adding explicit stylistic bans (\texttt{negative\_prompt}) yields a non-significant simile drop ($2.65\to 1.17/1\text{k}$, $p=0.0600$), leaving $44\%$ of baseline simile density intact, while devastating narrative liveliness: dialogue share collapses from $28.4\%$ to $9.4\%$ ($-66.9\%$, $p=0.0001$), as the constrained model retreats into stiff third-person summary. Conversely, \texttt{closed\_cot\_shield} reduces similes by $95.1\%$ ($2.65\to 0.13/1\text{k}$, $p=0.0002$) and em-dashes by $83.0\%$ ($4.70\to 0.80/1\text{k}$, $p=0.0003$), leaks $0$ CC0 anchor terms, and boosts dialogue share to $46.8\%$ ($p=0.0278$ vs.\ neutral; $p=0.0001$ vs.\ negative prompt).
+
+% Insert generated tables cleanly
+\input{tables_generated.tex}
+
+\subsection{Exp.~2: Controlled 6-Condition Ablation (E0--E5)}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_ablation_e0_e5.pdf}
+    \caption{\textbf{Experiment 2: Controlled 6-Condition Cross-Genre Ablation ($n=54$ chapters on 1$\times$ RTX 5060).} (a) E1 triggers a $+32.3\%$ em-dash rebound while E2$\to$E3 logit shielding drops em-dashes $-83.1\%$ ($p=0.0001$). (b) Unshielded Closed-CoT (E2) leaks $6$ CC0 anchor tokens across $4/9$ chapters; enabling the $-12.0$ shield (E3--E5) achieves $0/27$ leaks, while Stage-4 micro-patching collapses structural glitches $2.44\to 0.11$/ch ($p=0.0002$). (c) E1 collapses dialogue Distinct-2 to $0.682$ (min $0.348$ verbatim loop), whereas E5 achieves $0$ brick walls, $52.8$-char mobile cadence, and $0.799$ Distinct-2. (d) Composite AI-slop drops $75\text{--}85\%$ uniformly across all three genres.}
+    \label{fig:exp2}
+\end{figure*}
+
+Table~\ref{tab:exp2} and Figure~\ref{fig:exp2} isolate every architectural component across $54$ full chapters ($6$ conditions $\times 3$ genres $\times 3$ consecutive chapters) using frozen canonical Stage-1 beat plans:
+\begin{itemize}
+    \item \textbf{E0 $\to$ E1 (Negative Prompting Backfires at Chapter Scale).} Negative bans fail to reduce similes ($1.48\to 1.41/1\text{k}$; \textit{xiangshi} actually rises $1.31\to 1.41$), trigger a $+32.3\%$ em-dash rebound ($3.96\to 5.24/1\text{k}$), worsen structural glitches ($2.67\to 2.78/\text{ch}$), and degrade dialogue diversity from $0.782$ to $0.682$---including a verbatim $3$-sentence dialogue loop in Rules-Horror Ch.~2 ($\text{Distinct-2}=0.348$).
+    \item \textbf{E2 $\to$ E3 (Causal Proof of the $-12.0$ Logit Shield).} Unshielded Closed-CoT (E2) immediately eliminates brick walls ($1.22\to 0.00$) and tightens paragraph cadence ($80.1\to 48.2$\,chars), but leaks $6$ literal CC0 anchor tokens across $4/9$ chapters in all three genres (\textit{Lao Liang}, \textit{brass scale}, \textit{mint candy}, \textit{ledger clip}, \textit{tangerine peel candy}) and spikes em-dashes to $5.55/1\text{k}$. Activating the $-12.0$ Pink-Elephant Shield (E3) drives anchor leakage to \textbf{$0/27$ shielded chapters ($0.0\%$)}, cuts similes $1.41\to 0.31/1\text{k}$ ($p=0.0172$), em-dashes $5.55\to 0.94/1\text{k}$ ($p=0.0001$), and clich\'es $0.22\to 0.00/1\text{k}$.
+    \item \textbf{E3 $\to$ E4 (Dynamic Lorebook \& Stage-4 Surgical Guard).} Applying $18$ guarded local patches across $9$ chapters collapses deterministic structural glitches from $2.44\to 0.56/\text{ch}$ ($-77.0\%$; raw-to-final $1.44\to 0.56$) while restoring dialogue share ($30.6\%\to 40.1\%$).
+    \item \textbf{E4 $\to$ E5 (Full COUNTER-ERA V5.6 with Blind Rehearsal).} Adding zero-reload Native-9B blind actor rehearsal achieves the strongest overall profile: \textbf{lowest similes} ($0.20/1\text{k}$, $-86.5\%$ vs.\ E0, $p=0.0026$; $p=0.0009$ vs.\ E1), \textbf{lowest not-but templates} ($0.15/1\text{k}$, $-93.1\%$, $p=0.0012$), \textbf{lowest structural glitches} ($0.11/\text{ch}$---only $1$ glitch across $9$ chapters, $-95.9\%$, $p=0.0002$; raw-to-final $1.22\to 0.11$ via $23$ patches), \textbf{$0$ anchor leaks}, \textbf{$0$ brick walls} ($p=0.0027$), optimal mobile pacing ($52.8$\,chars/para, $p=0.0005$), and the highest dialogue Distinct-2 among shielded models ($0.799$, $+17.2\%$ vs.\ E1).
+    \item \textbf{Cross-Genre Generalization & Latency.} Figure~\ref{fig:exp2}(d) shows the composite AI-slop index ($\text{Simile}+\text{Not-But}+\text{Em-Dash}/1\text{k}$) drops uniformly by $80.4\%$ in Rules-Horror ($7.92\to 1.55$), $85.0\%$ in Hard Sci-Fi ($9.47\to 1.42$), and $75.4\%$ in Xianxia Intrigue ($5.45\to 1.34$). Mean runtime rises only $+5.3$\,s/chapter ($28.5\to 33.8$\,s, $+18.6\%$) on a single RTX~5060.
+\end{itemize}
+
+\subsection{Exp.~3: Macro Council Anti-Loop Ablation (C0--C2)}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_council_and_longitudinal.pdf}
+    \caption{\textbf{Macro Planning & Longitudinal Production Validation.} (a) Experiment 3 ($3\times 16$-chapter volumes): C1 Naive Committee suffers catastrophic plot-loop collapse ($3.67$ duplicate pairs/vol, max overlap $1.000$), whereas C2 COUNTER-ERA achieves $100\%$ coverage and $0$ loop pairs. (b) Experiment 4 ($101$ live production chapters, $311{,}698$ pure words): V5.4.2 suffers severe simile drift ($3.64\to 7.12$/ch by Vol 3--4), which collapses vertically ($-94.1\%$) upon upgrading to V5.6 on Ch.~99--101.}
+    \label{fig:exp34}
+\end{figure*}
+
+Table~\ref{tab:exp3} and Figure~\ref{fig:exp34}(a) evaluate $16$-chapter volume blueprinting across all three genres. Single-shot planning (C0) truncates prematurely in Rules-Horror ($12/16$ chapters, $91.7\%$ mean coverage). Naive multi-agent debate (C1) restores $100\%$ coverage but collapses into severe plot looping: mean max pairwise bigram overlap surges to $0.666$ (hitting $1.000$ identical duplicate chapters in Rules-Horror with $9$ colliding pairs, and $2$ colliding pairs in Xianxia; $3.67$ loop pairs/volume overall). COUNTER-ERA's Adversarial Deadlock Council + Mini-Arc Ladder + Audition Spark (C2) achieves \textbf{$100\%$ coverage, $100\%$ unique titles, $100\%$ supporting-cast retention, and $0.00$ loop pairs ($\ge 0.50$)} across all three genres ($\text{max overlap}=0.385$, $-42.2\%$ vs.\ C1) while replacing flat uniform mood labels ($H=4.00$) with structured tension arcs ($H=1.78$).
+
+\subsection{Exp.~4: 101-Chapter Real-World Longitudinal Telemetry}
+To verify whether controlled gains hold in sustained production, Figure~\ref{fig:exp34}(b) and Table~\ref{tab:exp4} audit a real $101$-chapter local production book ($311{,}698$ pure words / $>365{,}000$ platform characters, generated entirely at $\$0$ API cost, with $98/98$ chapters passing automated safety and format review on a major Chinese serial platform). Across Chapters $1\text{--}98$ under V5.4.2 (prior to multi-token cooling and hook rotation), simile density doubled monotonically from Vol~1 ($3.64/\text{ch}$) through Vol~2 ($4.68/\text{ch}$) to Vol~3 ($7.12/\text{ch}$) and Vol~4 ($7.04/\text{ch}$), while $98/98$ chapters ended on a single hardcoded \texttt{door\_kick\_in} hook and accumulated $196$ brick walls ($2.0/\text{ch}$). Deploying V5.6 for Volume~5 (Ch.~99--101) immediately collapsed similes to $0.33/\text{ch}$ ($-94.1\%$), wrist ticks to $0.67/\text{ch}$ ($-85.3\%$), em-dashes $-48.8\%$, brick walls to $0$ ($-100\%$), and produced $3/3$ distinct hook types (\texttt{emotional\_bomb}, \texttt{relational\_shift}, \texttt{power\_upgrade}).
+
+\subsection{Qualitative Comparison \& Mechanistic Error Analysis}
+\label{sec:error}
+
+\paragraph{Qualitative Voice Contrast.}
+In Classical Xianxia Ch.~2 (a rain-night private confrontation), \textbf{E0} writes bloated $81.6$-char paragraphs filled with stock similes (\emph{``like someone dumped a bucket of ice water down the courtyard''}, \emph{``like holding a frozen stone''}) and $4.43/1\text{k}$ em-dashes. Under \textbf{E5}, paragraphs tighten to $34.2$ chars with $0.0$ similes and $0.0$ em-dashes, opening with concrete physical micro-actions (rolling up a rain-soaked frayed sleeve, pushing half a bowl of ginger soup across the stone bench) before probing a forged wax seal through sharp subtext. In pre-volume auditions (Exp.~3), hot Native-9B produces vivid, asymmetric banter across all three genres (e.g., orbital salvager Lu Heng offering a pack of unsealed heat patches while auditor Su Qing slaps it back to avoid ``bribery'').
+
+\paragraph{Error Mode 1: Surface Regex Overcounting vs.\ Prefix-Copy Dominance.}
+Raw surface string matching for retired-prop triggers initially recorded $1.22$ hits/ch in E5 vs.\ $0.56$ in E4. Forensic inspection of all $36$ occurrences across E0--E5 revealed two crucial insights: (1) $10/11$ hits in E5 ($90.9\%$) were \emph{continuity-consistent past-tense recalls} (e.g., \emph{``the Bronze Silence Lock had long been shattered,''} \emph{``the mag-boots were lost in the airlock blow''}), whereas E0 and E2 committed blatant active-use hallucinations (\emph{``his mag-boots scraped the airlock,''} \emph{``he tuned the mag-boots' grip''}); (2) the lone active residual in E5 Xianxia Ch.~1 occurred because the frozen Stage-1 \texttt{opening\_hook} explicitly placed a broken bell shard in the protagonist's sleeve, showing that \textbf{in-context prefix copy-attention overrides soft $-2.8$ logit cooling}. Extending Dynamic Lorebook retired-prop checks to Stage-1 hook generation is a direct fix.
+
+\paragraph{Error Mode 2: Residual Beat-Instruction Meta-Leakage.}
+Auditing meta-planning tokens (\textit{``hook,'' ``previous beat''}) revealed $2/9$ chapters in E3--E5 leaking brief scaffolding phrases into narrative prose (e.g., \emph{``First catch the hook from paragraph five''}), compared to $4/9$ in E1. Adding a $0$\,ms Stage-4 meta-line detector eliminates this artifact without touching prose cadence.
+
+% ============================================================================
+\section{Limitations and Ethical Considerations}
+\label{sec:limitations}
+
+\paragraph{Limitations.}
+First, while all $98/98$ uploaded V5.4.2 chapters passed platform safety and format checks, the commercial signing application received a standard template rejection---underscoring that automated prose hygiene and structural coherence do not automatically satisfy commercial editorial criteria (including upload burst cadence, subgenre policy restrictions, and marketability), which still require human editorial direction. Second, our controlled per-condition sample in Exp.~2 is $n=9$ chapters across $3$ genres (chosen to keep single-GPU full reproduction under $35$ minutes); while mitigated by $10{,}000$-resample permutation tests and $101$-chapter real-world telemetry, large-scale double-blind human reader studies remain important future work. Third, all experiments evaluated Chinese serial fiction on Qwen3.5-$9\text{B}$; cross-lingual generalization (e.g., English fiction on Llama-3/Mistral-$8\text{B}$) awaits verification.
+
+\paragraph{Ethical Considerations.}
+All released cadence anchors and evaluation benchmarks are $100\%$ original CC0 works containing zero third-party copyrighted text. We strongly endorse transparent AI-assistance disclosure on publishing platforms and frame COUNTER-ERA as an accessible, local, privacy-preserving creative co-writing instrument for independent authors rather than an automated content-farm spam engine.
+
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We diagnosed why $9\text{B}$ local language models suffer long-horizon prose collapse and demonstrated that prompt-level stylistic bans trigger both the Pink-Elephant Paradox and Negative-Prompt Voice Collapse. Through COUNTER-ERA (V5.6), we showed that combining an Adversarial Deadlock Genesis Council, a $0$\,ms Dynamic Lorebook, zero-reload hot-VRAM Dual-$9\text{B}$ Asymmetric Blind Actor Rehearsal, Closed-CoT CC0 Cadence Injection with a $-12.0$ Logit Shield, and minimal surgical auditing resolves long-horizon prose collapse across three distinct genres on a single consumer $8$\,GB GPU at $\$0$ API cost.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{CC0 Clean-Room Anchor Vocabulary}
+\label{app:cc0}
+The $20$ concrete proper nouns and household markers embedded strictly inside our original CC0 cadence bank (\texttt{cc0\_cadence.py}) and hard-shielded at $\lambda_{\text{anc}}=12.0$ in E3--E5 are: \textit{A-Man, Aunt Zhou, Old Liang, tangerine-peel candy, celadon jar, cobbler stall, Wutong Lane, brass scale, green rubber shoes, enamel basin, ledger clip, soy-milk stall, coal stove, tricycle, old fan, oiled-paper umbrella, abacus beads, mint candy, red-lacquer stool, tin box}. Under E2 (unshielded), $6$ of these tokens leaked directly into sci-fi, horror, and xianxia prose; under E3--E5, leakage dropped to $0/27$ chapters ($0.0\%$).
+
+\section{Per-Genre Breakdown and Local Studio Demo}
+\label{app:genre}
+Table~\ref{tab:genre} details per-genre gains from E0 to E5 across Rules-Horror, Hard Sci-Fi, and Classical Xianxia. To support live system demonstration, COUNTER-ERA ships with a lightweight local web console (\texttt{v5\_studio/server.py}, Flask+SSE at \texttt{127.0.0.1:5055}) exposing real-time Dynamic Lorebook inspection/editing, live blind actor rehearsal transcripts, and chapter-level telemetry across $100+$ chapters on consumer hardware.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Genre} & \textbf{Cond.} & \textbf{Sim.} & \textbf{Not-But} & \textbf{Em-D} & \textbf{Glitch} \\
+\midrule
+\multirow{2}{*}{Rules-Horror} & E0 & 1.65 & 2.51 & 3.76 & 2.67 \\
+                              & \textbf{E5} & \textbf{0.32} & \textbf{0.19} & \textbf{1.03} & \textbf{0.00} \\
+\midrule
+\multirow{2}{*}{Hard Sci-Fi}  & E0 & 1.66 & 3.17 & 4.64 & 2.00 \\
+                              & \textbf{E5} & \textbf{0.28} & \textbf{0.00} & \textbf{1.14} & \textbf{0.00} \\
+\midrule
+\multirow{2}{*}{Xianxia}      & E0 & 1.12 & 0.86 & 3.47 & 3.33 \\
+                              & \textbf{E5} & \textbf{0.00} & \textbf{0.25} & \textbf{1.09} & \textbf{0.33} \\
+\bottomrule
+\end{tabular}
+\caption{Per-genre E0 vs.\ E5 breakdown (mean across $3$ consecutive chapters per genre). Brick walls drop from $0.67/1.00/2.00$ to $0.00$ in every genre.}
+\label{tab:genre}
+\end{table}
+
+\end{document}
