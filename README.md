@@ -21,6 +21,7 @@ Run book-scale ($100{,}000+$ to $350{,}000+$ character) serial fiction entirely 
 | **Exp 2 (`54 ch`)** | **E5 Full COUNTER-ERA** vs. E0 Vanilla | Simile **`-86.5%`**, Not-But **`-93.1%`**, Brick Walls **`-100%`**, Glitches **`-95.9%`** | `p <= 0.0027` |
 | **Exp 3 (`3x16 ch`)** | C2 COUNTER-ERA vs. C1 Naive Committee | Plot-Loop Pairs **`3.67 -> 0.00`**, Coverage **`100%`**, Cast Retention **`100%`** | All 3 genres |
 | **Exp 4 (`101 ch`)** | Live V5.6 (Ch 99–101) vs. V5.4.2 (Ch 1–98) | Simile **`-94.1%`**, Wrist **`-85.3%`**, Walls **`196 -> 0`**, Hooks `1 -> 3/3` | `311,698` pure words |
+| **Exp 5 (`108 calls`)** | 3-Family Position-Debiased Judges + Pilot Human | Naturalness **`12W-1L` (`96.3%` non-loss)**, Pacing **`15W-4L`**; Human **`0/18` losses** | `p = 0.0034` / `0.0192` |
 
 ### What's New in V5.7 (Closed-Loop Fixes from Paper Error Analysis)
 - **Stage-1 Prefix-Copy Dominance Guard (`dramatic_plan.py` + `lorebook_rehearsal.py`)**: Automatically extracts 3-character base prop triggers (e.g., `碎裂引魂铃 -> 引魂铃`) and clears Block 1's `opening_seed` at `0 ms` whenever an unrequested retired prop leaks into the opening prefix—preventing prefix copy-attention from overriding Stage 3's `-2.8` logit cooling.

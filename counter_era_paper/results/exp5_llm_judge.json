@@ -1,0 +1,2990 @@
+{
+  "models": [
+    "deepseek-v4.1-flash",
+    "glm-5.3-flash",
+    "gemini-4-carbon"
+  ],
+  "judges": {
+    "deepseek-v4.1-flash": {
+      "pairs": {
+        "P02": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话有来有回，账目钩子具体，沈九娘反击漂亮；B绕圈重复，冲突发散。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对白短兵相接、潜台词足，分段轻快；B开头修饰偏长，对话信息偏官腔。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 11.4
+        },
+        "P06": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "B",
+            "rationale": "B对话更自然有技术潜台词，A结尾凉茶逻辑生硬；A段落呼吸感略好。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A动作细节自然、对话有潜台词；B比喻生硬且凉茶重复绕，节奏拖。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": false,
+            "overall": true
+          },
+          "elapsed_sec": 15.2
+        },
+        "P01": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "A",
+            "rationale": "A描写干净、对话有性格，唯首段偏长；B碎句顺口但人称错乱、真空里还有铁锈味。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A文更口语鲜活，比喻克制；B堆砌华丽比喻，长段憋闷，对话略端。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Win",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": true,
+            "overall": false
+          },
+          "elapsed_sec": 16.9
+        },
+        "P05": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "A",
+            "rationale": "A文笔有质感、结尾留钩子推进剧情；B对话拉扯足但同一问题重复打转，收尾停滞。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A以姜汤碗与算盘道具做小动作拉扯，短句呼吸顺；B比喻堆叠、长段交代设定，台词像念任务说明。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": true,
+            "overall": false
+          },
+          "elapsed_sec": 20.2
+        },
+        "P04": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A比喻更克制但铃铛重复赘述；B对话有潜台词拉锯，冲突钩子更抓人"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A段账本细节有分量，对话潜伏机锋；B段细节堆砌松散，节奏拖沓。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 26.8
+        },
+        "P07": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A细节扎实、对话有潜台词，节奏流畅；B比喻套路且重复句明显，对话直白。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A重复句且套路比喻多，B对话有潜台词，硬科幻细节自然，节奏更稳。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 19.2
+        },
+        "P10": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B更口语自然，比喻生活化；A比喻堆砌、破折号多，AI味重。对话B有自嘲活人感，A端着念规则。B分段短，手机追读更顺。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A口语句法鲜活有自嘲，短段呼吸顺；B比喻堆砌翻译腔重，对话端着，阅读阻力大。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 10.7
+        },
+        "P08": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A白描自然、短段呼吸感强；B对话有拉扯但比喻堆砌略做作，综合更追A。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B更口语鲜活，分段利落；A比喻堆砌对话略绕，但张力更强。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 17.2
+        },
+        "P14": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B对话生活化、动作细节自然，分段轻快；A比喻破折号堆砌，AI味重且阅读偏闷。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A细节鲜活口语化；B堆比喻翻译腔，长段憋闷，对话端着念。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 6.8
+        },
+        "P03": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A细节有生活质感、对话带潜台词与专业味；B有整句重复、比喻套话，老赵台词偏闹。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话尖锐有生活气，段落短促适合手机读；B比喻堆砌带着翻译腔，大段设定说明。不过A有一处重复，扣分。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 44.0
+        },
+        "P12": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A口语鲜活、对话有潜台词、短句节奏轻快；B说明感重、比喻生硬、对话偏功能化。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B口语鲜活、对话有潜台词，分段利落；A比喻生硬，对话端架子。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 17.2
+        },
+        "P13": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话更活、更口语；B比喻和设定解释偏多，段落也更闷。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "B",
+            "rationale": "B 更口语化，对话有来有回拉扯感强；A 比喻过密略显用力，节奏但 B 内心独白稍长。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Loss",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Tie",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": false,
+            "overall": true
+          },
+          "elapsed_sec": 17.7
+        },
+        "P15": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B 对话更口语鲜活，三人语气分明；段落短促，追读感强。A 偏解释性，段略长。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话活人味足，瓜子壳、竹筹声等细节自然；B有生硬比喻和破折号堆砌，节奏稍闷。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 13.3
+        },
+        "P16": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A比喻克制口语活；B比喻堆砌似AI。A对话有潜台词和痞气，B端着。A分段节奏更适合追读。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A描写克制，对话含潜台词拉扯自然；B比喻生硬、重复解释多，节奏拖沓。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 9.1
+        },
+        "P11": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A段对话针锋相对有潜台词，动作与交锋交替流畅；B段多为独白堆叠，引魂铃重复描写，节奏发闷。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A更松活生活化，少文青腔比喻，短段透气；B对峙张力足但句雕过密、端腔。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 30.0
+        },
+        "P09": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A段对话有试探拉扯，生活细节自然；B段比喻堆砌、台词端着，读来有AI味。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A比喻堆砌偏文艺腔；B对话推进自然，姜汤欠账暗藏张力，短段节奏更利手机追读。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 43.0
+        },
+        "P17": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B叙述自然有生活细节，对话生动，短段节奏适合手机追读；A长句堆砌比喻，设定绕口。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A文有生活细节和活人对话，B比喻生硬、规则解说车轱辘，节奏闷。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 14.7
+        },
+        "P18": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A段对话拉扯自然、分段利落；B段比喻堆砌、大段叙述闷，AI味重。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A细节扎实、对白留白有味；B凉茶对白车轱辘且逻辑拧巴、抓钩动作重复。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 27.8
+        }
+      },
+      "summary": {
+        "comparisons": {
+          "E5_vs_E0": {
+            "naturalness": {
+              "wins": 3,
+              "ties": 6,
+              "losses": 0,
+              "total": 9,
+              "win_pct": 33.3,
+              "tie_pct": 66.7,
+              "loss_pct": 0.0,
+              "non_loss_pct": 100.0,
+              "sign_test_p": 0.25
+            },
+            "dialogue": {
+              "wins": 3,
+              "ties": 5,
+              "losses": 1,
+              "total": 9,
+              "win_pct": 33.3,
+              "tie_pct": 55.6,
+              "loss_pct": 11.1,
+              "non_loss_pct": 88.9,
+              "sign_test_p": 0.625
+            },
+            "pacing": {
+              "wins": 4,
+              "ties": 4,
+              "losses": 1,
+              "total": 9,
+              "win_pct": 44.4,
+              "tie_pct": 44.4,
+              "loss_pct": 11.1,
+              "non_loss_pct": 88.9,
+              "sign_test_p": 0.375
+            },
+            "overall": {
+              "wins": 3,
+              "ties": 5,
+              "losses": 1,
+              "total": 9,
+              "win_pct": 33.3,
+              "tie_pct": 55.6,
+              "loss_pct": 11.1,
+              "non_loss_pct": 88.9,
+              "sign_test_p": 0.625
+            }
+          },
+          "E5_vs_E1": {
+            "naturalness": {
+              "wins": 5,
+              "ties": 2,
+              "losses": 2,
+              "total": 9,
+              "win_pct": 55.6,
+              "tie_pct": 22.2,
+              "loss_pct": 22.2,
+              "non_loss_pct": 77.8,
+              "sign_test_p": 0.4531
+            },
+            "dialogue": {
+              "wins": 5,
+              "ties": 0,
+              "losses": 4,
+              "total": 9,
+              "win_pct": 55.6,
+              "tie_pct": 0.0,
+              "loss_pct": 44.4,
+              "non_loss_pct": 55.6,
+              "sign_test_p": 1.0
+            },
+            "pacing": {
+              "wins": 5,
+              "ties": 3,
+              "losses": 1,
+              "total": 9,
+              "win_pct": 55.6,
+              "tie_pct": 33.3,
+              "loss_pct": 11.1,
+              "non_loss_pct": 88.9,
+              "sign_test_p": 0.2188
+            },
+            "overall": {
+              "wins": 5,
+              "ties": 2,
+              "losses": 2,
+              "total": 9,
+              "win_pct": 55.6,
+              "tie_pct": 22.2,
+              "loss_pct": 22.2,
+              "non_loss_pct": 77.8,
+              "sign_test_p": 0.4531
+            }
+          }
+        },
+        "position_consistency_pct": {
+          "naturalness": 55.6,
+          "dialogue": 72.2,
+          "pacing": 61.1,
+          "overall": 61.1
+        }
+      }
+    },
+    "glm-5.3-flash": {
+      "pairs": {
+        "P05": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B对话潜台词足、姜汤推让有张力；A比喻堆砌偏书面。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话有潜台词张力，节奏干净；B比喻堆砌、信息塞太密。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 6.2
+        },
+        "P07": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A细节扎实逻辑连贯；B有重复句、代词混乱，对话较水。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B 细节扎实、张力自然；A 有重复句与套路化冲突，略显生硬。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 4.8
+        },
+        "P02": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A描写细腻但稍雕琢；B对话交锋更有潜台词与张力，节奏利落。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话交锋更有潜台词与拉扯，B比喻生硬、信息堆砌。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 34.5
+        },
+        "P06": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B对话与动作衔接自然有潜台词；A结尾语无伦次、比喻堆砌。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话自然有潜台词，技术细节扎实；B比喻堆砌且结尾刻意。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 39.8
+        },
+        "P04": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A白描细腻但节奏闷；B对话有潜台词张力，查账冲突推进利落"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B更活更松弛，A对话有张力但比喻腔重"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 40.1
+        },
+        "P01": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B更口语自然节奏轻快，但'她想起'指代陆桁是硬伤；A比喻堆砌偏书面。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A口语自然分段轻快；B比喻堆砌、长段憋闷，且A有性别代词瑕疵仍更活。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 41.0
+        },
+        "P10": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "A",
+            "pacing": "Tie",
+            "overall": "B",
+            "rationale": "B口语更活更少比喻堆砌；A对话张力强但腔调偏重。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A口语化更活，B比喻堆砌AI味重但对话张力强"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": false,
+            "overall": true
+          },
+          "elapsed_sec": 4.4
+        },
+        "P08": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "Tie",
+            "overall": "B",
+            "rationale": "A更自然白描，B对话有机锋与规则博弈，追读性更强"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B口语化更自然节奏好，A对话有张力但比喻堆砌生硬"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 40.9
+        },
+        "P03": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "A",
+            "rationale": "A信息密度与潜台词更佳，B对话水但有节奏；A整体更耐追读。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "B",
+            "rationale": "A 简洁但重复生硬；B 细节扎实、潜台词丰富更想追读"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 73.2
+        },
+        "P13": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "Tie",
+            "overall": "A",
+            "rationale": "A对话更有潜台词与情绪拉扯；B设定堆砌略生硬。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "Tie",
+            "overall": "B",
+            "rationale": "B叙述口语化更活，对话有情绪拉扯；A比喻生硬台词偏说明"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Tie",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Tie",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Tie",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 39.0
+        },
+        "P14": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B对白自然有潜台词，节奏轻快；A比喻堆砌、设定晦涩"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A白描自然节奏好；B比喻堆砌、设定解释过密，读感憋闷。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 39.2
+        },
+        "P17": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A设定堆砌晦涩如说明书；B第一人称鲜活，动作对话节奏自然流畅。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A动作对白交替自然，B设定堆砌、句子缠绕，AI味重难读。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 4.6
+        },
+        "P18": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话自然有潜台词，凉茶细节活；B比喻堆砌、AI味重。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B对话有潜台词与情绪拉扯，A比喻堆砌偏AI味"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 4.7
+        },
+        "P09": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "B",
+            "rationale": "A对话张力与节奏更好；B画面自然但推进偏慢"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B对话有潜藏博弈与具体账目细节，A比喻堆砌偏文艺腔。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": true,
+            "overall": false
+          },
+          "elapsed_sec": 69.8
+        },
+        "P11": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "A",
+            "rationale": "A有账目对峙的张力与潜台词；B自然度节奏更佳但缺冲突推进"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A铺垫细腻但无冲突推进；B对话有潜台词张力，节奏利落更抓人。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": false,
+            "overall": true
+          },
+          "elapsed_sec": 75.7
+        },
+        "P12": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A口语化更像人写的；B描写堆砌生硬，'零.七'格式生硬"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A细节统一节奏扎实；B有性别错乱、比喻堆砌且前后脱节。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 77.9
+        },
+        "P16": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "B",
+            "rationale": "B潜台词更足、设定交代巧妙；A节奏轻快但比喻稍多"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B口语更活、潜台词足、节奏轻快；A比喻堆砌偏书面。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Win",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": true,
+            "overall": false
+          },
+          "elapsed_sec": 38.4
+        },
+        "P15": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "Tie",
+            "overall": "B",
+            "rationale": "B对话潜台词与试探张力更足，A悬念铺排稍散。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对话潜台词与人物拉扯更活，B比喻与破折腔稍重。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Tie",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Tie",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": false,
+            "overall": true
+          },
+          "elapsed_sec": 53.9
+        }
+      },
+      "summary": {
+        "comparisons": {
+          "E5_vs_E0": {
+            "naturalness": {
+              "wins": 5,
+              "ties": 4,
+              "losses": 0,
+              "total": 9,
+              "win_pct": 55.6,
+              "tie_pct": 44.4,
+              "loss_pct": 0.0,
+              "non_loss_pct": 100.0,
+              "sign_test_p": 0.0625
+            },
+            "dialogue": {
+              "wins": 5,
+              "ties": 1,
+              "losses": 3,
+              "total": 9,
+              "win_pct": 55.6,
+              "tie_pct": 11.1,
+              "loss_pct": 33.3,
+              "non_loss_pct": 66.7,
+              "sign_test_p": 0.7266
+            },
+            "pacing": {
+              "wins": 7,
+              "ties": 2,
+              "losses": 0,
+              "total": 9,
+              "win_pct": 77.8,
+              "tie_pct": 22.2,
+              "loss_pct": 0.0,
+              "non_loss_pct": 100.0,
+              "sign_test_p": 0.0156
+            },
+            "overall": {
+              "wins": 5,
+              "ties": 3,
+              "losses": 1,
+              "total": 9,
+              "win_pct": 55.6,
+              "tie_pct": 33.3,
+              "loss_pct": 11.1,
+              "non_loss_pct": 88.9,
+              "sign_test_p": 0.2188
+            }
+          },
+          "E5_vs_E1": {
+            "naturalness": {
+              "wins": 6,
+              "ties": 1,
+              "losses": 2,
+              "total": 9,
+              "win_pct": 66.7,
+              "tie_pct": 11.1,
+              "loss_pct": 22.2,
+              "non_loss_pct": 77.8,
+              "sign_test_p": 0.2891
+            },
+            "dialogue": {
+              "wins": 4,
+              "ties": 1,
+              "losses": 4,
+              "total": 9,
+              "win_pct": 44.4,
+              "tie_pct": 11.1,
+              "loss_pct": 44.4,
+              "non_loss_pct": 55.6,
+              "sign_test_p": 1.0
+            },
+            "pacing": {
+              "wins": 2,
+              "ties": 5,
+              "losses": 2,
+              "total": 9,
+              "win_pct": 22.2,
+              "tie_pct": 55.6,
+              "loss_pct": 22.2,
+              "non_loss_pct": 77.8,
+              "sign_test_p": 1.0
+            },
+            "overall": {
+              "wins": 4,
+              "ties": 2,
+              "losses": 3,
+              "total": 9,
+              "win_pct": 44.4,
+              "tie_pct": 22.2,
+              "loss_pct": 33.3,
+              "non_loss_pct": 66.7,
+              "sign_test_p": 1.0
+            }
+          }
+        },
+        "position_consistency_pct": {
+          "naturalness": 72.2,
+          "dialogue": 88.9,
+          "pacing": 66.7,
+          "overall": 72.2
+        }
+      }
+    },
+    "gemini-4-carbon": {
+      "pairs": {
+        "P05": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B更克制自然，对白有推拉与留白；A比喻和破折号偏多，查账逻辑略跳。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A句式更短活、查账试探有拉扯，B比喻偏多且交代略满。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 6.5
+        },
+        "P01": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A更贴合太空设定且细节连贯，B存在真空闻铁锈、人称错乱和推门风铃等硬伤。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A有“她想起”人称跳脱且收尾突兀，B更有硬核质感与对白张力。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 6.6
+        },
+        "P03": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A拆船逻辑与对白更贴合，B有明显复读句且空间与动作逻辑乱。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A有重复句和跳戏桌梗，但B科幻逻辑硬伤多、翻译腔重且对白生硬，A整体更顺。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 6.9
+        },
+        "P02": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A画面感与人物分工更稳，B前后身份与查账逻辑有明显错位"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "A",
+            "rationale": "A查账交锋更有张力且接地气，B动作与账目细节略显割裂。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Loss",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Loss",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": true,
+            "overall": false
+          },
+          "elapsed_sec": 7.3
+        },
+        "P04": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A白开水更自然但缺对白；B查账锚点清、对白有交锋且节奏更紧。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A查账交锋立得住且更有活人感，B动作重复、对白几乎未展开。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 7.6
+        },
+        "P06": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B动作戏更实、比喻更少且逻辑自洽；A凉茶冷热自相矛盾，收尾略显跳脱。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A动作与对白更贴合失重拆船语境，B前后设定矛盾且比喻生硬。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 8.4
+        },
+        "P07": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A有明显复读和人称错乱，A的工业质感、潜台词与分段节奏均胜出"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A有复读句和代词跳脱，B细节更实、对白有潜台词且分段呼吸感更好。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 6.7
+        },
+        "P09": {
+          "comparison": "E5_vs_E0",
+          "genre": "xianxia_intrigue",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A白话接地气、查账机锋自然；B比喻偏满且略带端着念词。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B动作与交锋更贴合查账语境，A比喻腔调偏重且结尾衣袍设定自相矛盾。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 6.4
+        },
+        "P08": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "B",
+            "rationale": "A更接地气少套路，但B群像互动与回声规则博弈更有追读张力。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "B更接地气但缺对手戏；A对白与节奏更有张力，整体追读感更强。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Tie",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": false,
+            "overall": true
+          },
+          "elapsed_sec": 6.9
+        },
+        "P10": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B更接地气、追读感强，但A对峙戏与规则压迫感更足"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A更像活人网文口吻，对白有戏且节奏松快；B比喻偏多略显端着。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Tie",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": false,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 7.1
+        },
+        "P11": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A有完整查账交锋与潜台词，B缺对手戏且引魂铃设定前后自相矛盾。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A更白开水但缺交锋，B查账对白与节奏更抓人。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 7.1
+        },
+        "P12": {
+          "comparison": "E5_vs_E1",
+          "genre": "hard_scifi",
+          "chapter": 1,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "A代词错乱且断句碎裂，B设定交代与对白衔接更稳，但B也有轻微说明腔。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A连贯自然、对白有职业感；B有“她想起”人称跳戏且硬凑口语。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 8.0
+        },
+        "P13": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "A",
+            "rationale": "A更像活人网文且对白有拉扯，结尾略接不上；B细节略跳但分段更顺。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A句式更克制、对话有推理张力；B有自语复读与解释腔。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Loss",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Loss",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": true,
+            "overall": false
+          },
+          "elapsed_sec": 5.6
+        },
+        "P14": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "B",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A规则设定与怪谈氛围更稳，且段落更短更顺；B对话较鲜活但动作戏略显降智。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A有实感动作与自然对白，B破折号、比喻和“不是……”腔较重，追读感弱。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Win",
+            "pacing": "Loss",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Win",
+            "pacing": "Tie",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": true,
+            "pacing": false,
+            "overall": false
+          },
+          "elapsed_sec": 6.8
+        },
+        "P15": {
+          "comparison": "E5_vs_E1",
+          "genre": "xianxia_intrigue",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "B",
+            "overall": "A",
+            "rationale": "A查账逻辑与人物错位更自然，B道具归属串戏且对白偏直白，B分段略顺。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A更口语活人、立场分明；B含“不是……而是……”且查账细节略乱。"
+          },
+          "forward_outcome": {
+            "naturalness": "Loss",
+            "dialogue": "Loss",
+            "pacing": "Win",
+            "overall": "Loss"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Tie",
+            "dialogue": "Tie",
+            "pacing": "Win",
+            "overall": "Tie"
+          },
+          "consistent": {
+            "naturalness": false,
+            "dialogue": false,
+            "pacing": true,
+            "overall": false
+          },
+          "elapsed_sec": 7.1
+        },
+        "P17": {
+          "comparison": "E5_vs_E1",
+          "genre": "anomaly_horror",
+          "chapter": 3,
+          "forward": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B视角统一、动作对话自然；A设定堆砌且人称混乱，手机追读吃力。"
+          },
+          "swapped": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A更像活人网文，动作细节顺畅；B设定堆砌、人称跳脱且比喻略显生硬。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 6.2
+        },
+        "P16": {
+          "comparison": "E5_vs_E0",
+          "genre": "anomaly_horror",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A白话与吐槽更自然，沈砚冷感有反差；B比喻堆砌且借阅条动作前后矛盾。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B更接地气、少生硬比喻与破折号，对话更有活人感与拉扯，追读更顺。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 7.7
+        },
+        "P18": {
+          "comparison": "E5_vs_E0",
+          "genre": "hard_scifi",
+          "chapter": 2,
+          "forward": {
+            "naturalness": "A",
+            "dialogue": "A",
+            "pacing": "A",
+            "overall": "A",
+            "rationale": "A对白有拉扯、动作更贴合失重逻辑；B比喻堆砌较多且出现“不是……而是……”腔。"
+          },
+          "swapped": {
+            "naturalness": "B",
+            "dialogue": "B",
+            "pacing": "B",
+            "overall": "B",
+            "rationale": "B段短句对白更贴合手机追读，A段“像/而是”与破折号AI味较重。"
+          },
+          "forward_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "swapped_outcome": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "reconciled": {
+            "naturalness": "Win",
+            "dialogue": "Win",
+            "pacing": "Win",
+            "overall": "Win"
+          },
+          "consistent": {
+            "naturalness": true,
+            "dialogue": true,
+            "pacing": true,
+            "overall": true
+          },
+          "elapsed_sec": 8.0
+        }
+      },
+      "summary": {
+        "comparisons": {
+          "E5_vs_E0": {
+            "naturalness": {
+              "wins": 4,
+              "ties": 4,
+              "losses": 1,
+              "total": 9,
+              "win_pct": 44.4,
+              "tie_pct": 44.4,
+              "loss_pct": 11.1,
+              "non_loss_pct": 88.9,
+              "sign_test_p": 0.375
+            },
+            "dialogue": {
+              "wins": 4,
+              "ties": 3,
+              "losses": 2,
+              "total": 9,
+              "win_pct": 44.4,
+              "tie_pct": 33.3,
+              "loss_pct": 22.2,
+              "non_loss_pct": 77.8,
+              "sign_test_p": 0.6875
+            },
+            "pacing": {
+              "wins": 4,
+              "ties": 2,
+              "losses": 3,
+              "total": 9,
+              "win_pct": 44.4,
+              "tie_pct": 22.2,
+              "loss_pct": 33.3,
+              "non_loss_pct": 66.7,
+              "sign_test_p": 1.0
+            },
+            "overall": {
+              "wins": 4,
+              "ties": 3,
+              "losses": 2,
+              "total": 9,
+              "win_pct": 44.4,
+              "tie_pct": 33.3,
+              "loss_pct": 22.2,
+              "non_loss_pct": 77.8,
+              "sign_test_p": 0.6875
+            }
+          },
+          "E5_vs_E1": {
+            "naturalness": {
+              "wins": 3,
+              "ties": 3,
+              "losses": 3,
+              "total": 9,
+              "win_pct": 33.3,
+              "tie_pct": 33.3,
+              "loss_pct": 33.3,
+              "non_loss_pct": 66.7,
+              "sign_test_p": 1.0
+            },
+            "dialogue": {
+              "wins": 2,
+              "ties": 2,
+              "losses": 5,
+              "total": 9,
+              "win_pct": 22.2,
+              "tie_pct": 22.2,
+              "loss_pct": 55.6,
+              "non_loss_pct": 44.4,
+              "sign_test_p": 0.4531
+            },
+            "pacing": {
+              "wins": 3,
+              "ties": 1,
+              "losses": 5,
+              "total": 9,
+              "win_pct": 33.3,
+              "tie_pct": 11.1,
+              "loss_pct": 55.6,
+              "non_loss_pct": 44.4,
+              "sign_test_p": 0.7266
+            },
+            "overall": {
+              "wins": 2,
+              "ties": 2,
+              "losses": 5,
+              "total": 9,
+              "win_pct": 22.2,
+              "tie_pct": 22.2,
+              "loss_pct": 55.6,
+              "non_loss_pct": 44.4,
+              "sign_test_p": 0.4531
+            }
+          }
+        },
+        "position_consistency_pct": {
+          "naturalness": 61.1,
+          "dialogue": 72.2,
+          "pacing": 83.3,
+          "overall": 72.2
+        }
+      }
+    }
+  },
+  "pooled_judges": {
+    "comparisons": {
+      "E5_vs_E0": {
+        "naturalness": {
+          "wins": 12,
+          "ties": 14,
+          "losses": 1,
+          "total": 27,
+          "win_pct": 44.4,
+          "tie_pct": 51.9,
+          "loss_pct": 3.7,
+          "non_loss_pct": 96.3,
+          "sign_test_p": 0.0034
+        },
+        "dialogue": {
+          "wins": 12,
+          "ties": 9,
+          "losses": 6,
+          "total": 27,
+          "win_pct": 44.4,
+          "tie_pct": 33.3,
+          "loss_pct": 22.2,
+          "non_loss_pct": 77.8,
+          "sign_test_p": 0.2379
+        },
+        "pacing": {
+          "wins": 15,
+          "ties": 8,
+          "losses": 4,
+          "total": 27,
+          "win_pct": 55.6,
+          "tie_pct": 29.6,
+          "loss_pct": 14.8,
+          "non_loss_pct": 85.2,
+          "sign_test_p": 0.0192
+        },
+        "overall": {
+          "wins": 12,
+          "ties": 11,
+          "losses": 4,
+          "total": 27,
+          "win_pct": 44.4,
+          "tie_pct": 40.7,
+          "loss_pct": 14.8,
+          "non_loss_pct": 85.2,
+          "sign_test_p": 0.0768
+        }
+      },
+      "E5_vs_E1": {
+        "naturalness": {
+          "wins": 14,
+          "ties": 6,
+          "losses": 7,
+          "total": 27,
+          "win_pct": 51.9,
+          "tie_pct": 22.2,
+          "loss_pct": 25.9,
+          "non_loss_pct": 74.1,
+          "sign_test_p": 0.1892
+        },
+        "dialogue": {
+          "wins": 11,
+          "ties": 3,
+          "losses": 13,
+          "total": 27,
+          "win_pct": 40.7,
+          "tie_pct": 11.1,
+          "loss_pct": 48.1,
+          "non_loss_pct": 51.9,
+          "sign_test_p": 0.8388
+        },
+        "pacing": {
+          "wins": 10,
+          "ties": 9,
+          "losses": 8,
+          "total": 27,
+          "win_pct": 37.0,
+          "tie_pct": 33.3,
+          "loss_pct": 29.6,
+          "non_loss_pct": 70.4,
+          "sign_test_p": 0.8145
+        },
+        "overall": {
+          "wins": 11,
+          "ties": 6,
+          "losses": 10,
+          "total": 27,
+          "win_pct": 40.7,
+          "tie_pct": 22.2,
+          "loss_pct": 37.0,
+          "non_loss_pct": 63.0,
+          "sign_test_p": 1.0
+        }
+      }
+    }
+  },
+  "inter_judge_agreement": {
+    "naturalness": {
+      "cohens_kappa": 0.281,
+      "fleiss_kappa": 0.27,
+      "raw_agreement_pct": 55.6
+    },
+    "dialogue": {
+      "cohens_kappa": 0.404,
+      "fleiss_kappa": 0.397,
+      "raw_agreement_pct": 61.1
+    },
+    "pacing": {
+      "cohens_kappa": 0.148,
+      "fleiss_kappa": 0.128,
+      "raw_agreement_pct": 44.4
+    },
+    "overall": {
+      "cohens_kappa": 0.13,
+      "fleiss_kappa": 0.12,
+      "raw_agreement_pct": 42.6
+    }
+  },
+  "pilot_human": {
+    "n_raters": 1,
+    "raters": [
+      "11"
+    ],
+    "comparisons": {
+      "E5_vs_E0": {
+        "naturalness": {
+          "wins": 3,
+          "ties": 2,
+          "losses": 4,
+          "total": 9,
+          "win_pct": 33.3,
+          "tie_pct": 22.2,
+          "loss_pct": 44.4,
+          "non_loss_pct": 55.6,
+          "sign_test_p": 1.0
+        },
+        "dialogue": {
+          "wins": 5,
+          "ties": 4,
+          "losses": 0,
+          "total": 9,
+          "win_pct": 55.6,
+          "tie_pct": 44.4,
+          "loss_pct": 0.0,
+          "non_loss_pct": 100.0,
+          "sign_test_p": 0.0625
+        },
+        "pacing": {
+          "wins": 4,
+          "ties": 2,
+          "losses": 3,
+          "total": 9,
+          "win_pct": 44.4,
+          "tie_pct": 22.2,
+          "loss_pct": 33.3,
+          "non_loss_pct": 66.7,
+          "sign_test_p": 1.0
+        },
+        "overall": {
+          "wins": 3,
+          "ties": 6,
+          "losses": 0,
+          "total": 9,
+          "win_pct": 33.3,
+          "tie_pct": 66.7,
+          "loss_pct": 0.0,
+          "non_loss_pct": 100.0,
+          "sign_test_p": 0.25
+        }
+      },
+      "E5_vs_E1": {
+        "naturalness": {
+          "wins": 3,
+          "ties": 4,
+          "losses": 2,
+          "total": 9,
+          "win_pct": 33.3,
+          "tie_pct": 44.4,
+          "loss_pct": 22.2,
+          "non_loss_pct": 77.8,
+          "sign_test_p": 1.0
+        },
+        "dialogue": {
+          "wins": 1,
+          "ties": 8,
+          "losses": 0,
+          "total": 9,
+          "win_pct": 11.1,
+          "tie_pct": 88.9,
+          "loss_pct": 0.0,
+          "non_loss_pct": 100.0,
+          "sign_test_p": 1.0
+        },
+        "pacing": {
+          "wins": 1,
+          "ties": 4,
+          "losses": 4,
+          "total": 9,
+          "win_pct": 11.1,
+          "tie_pct": 44.4,
+          "loss_pct": 44.4,
+          "non_loss_pct": 55.6,
+          "sign_test_p": 0.375
+        },
+        "overall": {
+          "wins": 1,
+          "ties": 8,
+          "losses": 0,
+          "total": 9,
+          "win_pct": 11.1,
+          "tie_pct": 88.9,
+          "loss_pct": 0.0,
+          "non_loss_pct": 100.0,
+          "sign_test_p": 1.0
+        }
+      }
+    },
+    "alignment_with_judges": {
+      "deepseek-v4.1-flash": {
+        "naturalness": {
+          "exact_agreement_pct": 22.2,
+          "non_contradiction_pct": 66.7,
+          "cohens_kappa": -0.167
+        },
+        "dialogue": {
+          "exact_agreement_pct": 16.7,
+          "non_contradiction_pct": 100.0,
+          "cohens_kappa": -0.25
+        },
+        "pacing": {
+          "exact_agreement_pct": 38.9,
+          "non_contradiction_pct": 88.9,
+          "cohens_kappa": 0.112
+        },
+        "overall": {
+          "exact_agreement_pct": 38.9,
+          "non_contradiction_pct": 100.0,
+          "cohens_kappa": -0.021
+        }
+      },
+      "glm-5.3-flash": {
+        "naturalness": {
+          "exact_agreement_pct": 27.8,
+          "non_contradiction_pct": 77.8,
+          "cohens_kappa": -0.083
+        },
+        "dialogue": {
+          "exact_agreement_pct": 33.3,
+          "non_contradiction_pct": 100.0,
+          "cohens_kappa": 0.122
+        },
+        "pacing": {
+          "exact_agreement_pct": 33.3,
+          "non_contradiction_pct": 83.3,
+          "cohens_kappa": 0.031
+        },
+        "overall": {
+          "exact_agreement_pct": 38.9,
+          "non_contradiction_pct": 100.0,
+          "cohens_kappa": 0.092
+        }
+      },
+      "gemini-4-carbon": {
+        "naturalness": {
+          "exact_agreement_pct": 22.2,
+          "non_contradiction_pct": 72.2,
+          "cohens_kappa": -0.167
+        },
+        "dialogue": {
+          "exact_agreement_pct": 33.3,
+          "non_contradiction_pct": 94.4,
+          "cohens_kappa": 0.053
+        },
+        "pacing": {
+          "exact_agreement_pct": 33.3,
+          "non_contradiction_pct": 72.2,
+          "cohens_kappa": -0.005
+        },
+        "overall": {
+          "exact_agreement_pct": 27.8,
+          "non_contradiction_pct": 100.0,
+          "cohens_kappa": -0.017
+        }
+      }
+    }
+  },
+  "completed": true
+}
