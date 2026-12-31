@@ -1,0 +1,17 @@
+{
+  "chapter": 1,
+  "title": "回声不吃假话",
+  "volume_id": "vol_02",
+  "patches_applied": 0,
+  "patches_rejected": 0,
+  "anchor_leaks": [],
+  "total_sec": 34.2,
+  "final_metrics": {
+    "pure_words": 1041,
+    "avg_para": 66.1,
+    "dialogue_pct": 21.4,
+    "em_dash_count": 0,
+    "essay_cliche_count": 0,
+    "cross_not_but_count": 0
+  }
+}

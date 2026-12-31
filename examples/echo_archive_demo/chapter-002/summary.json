@@ -1,0 +1,17 @@
+{
+  "chapter": 2,
+  "title": "熄灯台阶上的半杯凉茶",
+  "volume_id": "vol_02",
+  "patches_applied": 3,
+  "patches_rejected": 0,
+  "anchor_leaks": [],
+  "total_sec": 36.7,
+  "final_metrics": {
+    "pure_words": 1738,
+    "avg_para": 53.7,
+    "dialogue_pct": 35.4,
+    "em_dash_count": 4,
+    "essay_cliche_count": 1,
+    "cross_not_but_count": 1
+  }
+}

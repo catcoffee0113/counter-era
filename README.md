@@ -30,25 +30,41 @@ Run book-scale ($100{,}000+$ to $350{,}000+$ character) serial fiction entirely 
 
 ## Quickstart
 
-### 1. Run Standalone Unit Tests (No GPU Required, `< 0.1 s`)
+### 1. Launch the Local Desktop Studio (Zero GPU Needed for Demo Preview!)
 ```bash
 pip install -r requirements.txt
+python v5_studio/server.py --host 127.0.0.1 --port 5055
+```
+Open `http://127.0.0.1:5055` in your browser to explore the pre-loaded **100% CC0 Demo Workspace** (`examples/echo_archive_demo`, 3 chapters + live Dynamic Lorebook + Blind Actor Rehearsal transcript + chapter diffs & REST API for AI agents at `/api/agent/schema`).
+
+### 2. Run Standalone Unit Tests (`< 0.2 s`)
+```bash
 python -m unittest discover -s tests -v
 ```
 
-### 2. Regenerate All 4 Publication Figures & LaTeX Tables
+### 3. Double-Blind Human Evaluation Kit (2–3+ Independent Readers)
+Send the zero-install, single-file questionnaire `counter_era_paper/blind_eval/blind_eval_app.html` (18 randomized anonymized pairs across 3 genres, `E5 vs. E0` and `E5 vs. E1`, 0 model-label leaks in DOM) to 2–3 external readers. Each reader opens it in any browser (~6 min) and exports a JSON response. Score all returned JSONs against your local answer key:
+```bash
+# Build fresh randomized questionnaire + private answer key (keep key local!)
+python counter_era_paper/blind_eval.py build
+
+# Score 2-3+ returned reader JSONs -> Win/Tie/Loss, Binomial p, Cohen's & Fleiss' kappa + LaTeX table
+python counter_era_paper/blind_eval.py score --key counter_era_paper/blind_eval/blind_eval_key.json r1.json r2.json r3.json
+```
+
+### 4. Regenerate All 4 Publication Figures & LaTeX Tables
 ```bash
 python counter_era_paper/plot_figures.py
 ```
 Outputs vector `.pdf` and 300-DPI `.png` plots under `counter_era_paper/paper/figures/` and syncs `counter_era_paper/paper/tables_generated.tex`.
 
-### 3. Reproduce Full Single-GPU Benchmarks (1x 8 GB Consumer GPU, ~33.6 min)
+### 5. Reproduce Full Single-GPU Benchmarks (1x 8 GB Consumer GPU, ~33.6 min)
 Place `Qwen3.5-9B-Q4_K_M.gguf` and `Qwen3.5-9B-Writing-DPO-Q4_K_S.gguf` alongside `llama-server` under `storage/runtime144/`, then run:
 ```bash
 python counter_era_paper/run_ablation.py
 ```
 
-### 4. Compile the Manuscript
+### 6. Compile the Manuscript
 Upload `counter_era_paper/paper/` (`main.tex`, `tables_generated.tex`, `references.bib`, and `figures/*.pdf`) directly to **Overleaf** or **arXiv** (`pdflatex` + `bibtex`).
 
 ---

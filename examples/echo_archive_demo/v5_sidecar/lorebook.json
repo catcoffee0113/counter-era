@@ -1,0 +1,194 @@
+{
+  "entries": [
+    {
+      "entry_id": "char_唐雀",
+      "title": "唐雀",
+      "category": "character",
+      "triggers": [
+        "唐雀",
+        "编号04"
+      ],
+      "content": "（夜班值守，编号04，女性）：爱嚼薄荷粒的疯批看守，兜里揣着「听风怀表」，能倒听三十秒前的走廊回声。",
+      "status": "active",
+      "owner": "唐雀",
+      "hidden_agenda": "我怕听风怀表用多了分不清过去和现在，才天天缠着许雾斗嘴确认当下还活着。",
+      "speech_quirk": "跳跃带刺、爱起哄看热闹、冷不丁冒出让人后背发凉的大实话",
+      "priority": 85,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "char_沈砚",
+      "title": "沈砚",
+      "category": "character",
+      "triggers": [
+        "沈砚",
+        "编号01"
+      ],
+      "content": "（冷面审校官，编号01，女性）：黑色立领扣到顶，手持「红墨批注尺」，一尺拍下就能把歪曲的口供改回原样。",
+      "status": "active",
+      "owner": "沈砚",
+      "hidden_agenda": "我早就从旧纸压痕里看出三年前是许雾替我扛了处分，可嘴太硬不会道谢，只能借着查旧档把她留在眼皮底下护着。",
+      "speech_quirk": "短句冷淡、拿规矩当幌子、越在意说话越生硬，偶尔漏出半句笨拙关心",
+      "priority": 85,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "char_许雾",
+      "title": "许雾",
+      "category": "character",
+      "triggers": [
+        "许雾",
+        "编号00"
+      ],
+      "content": "（主角即“我”，前任记录员，编号00，女性）：嘴硬爱装傻，原扣在手腕上的「青铜禁言锁」早已在前一卷碎裂退场、拆下收进铁盒不再佩戴。",
+      "status": "active",
+      "owner": "许雾",
+      "hidden_agenda": "我其实怕沈砚查出三年前是我故意替她顶了销毁旧卷的罪名后会疏远我，所以死活只敢靠嘻嘻哈哈装无辜岔开话题。",
+      "speech_quirk": "爱装糊涂、爱挑环境毛病、被戳到软肋会停顿半秒然后拿缺德玩笑顶回去",
+      "priority": 85,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "char_顾迟",
+      "title": "顾迟",
+      "category": "character",
+      "triggers": [
+        "顾迟",
+        "编号07"
+      ],
+      "content": "（旧档修补师，编号07，女性）：总在打瞌睡的懒散老油条，手里握着「补页胶刷」，专修被撕碎的旧卷宗。",
+      "status": "active",
+      "owner": "顾迟",
+      "hidden_agenda": "嘴上不肯示弱，心里护着自己的底线与真正想保住的东西",
+      "speech_quirk": "懒散老油条",
+      "priority": 85,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "prop_听风怀表",
+      "title": "听风怀表",
+      "category": "prop",
+      "triggers": [
+        "听风怀表",
+        "怀表"
+      ],
+      "content": "归属「唐雀」：性）：爱嚼薄荷粒的疯批看守，兜里揣着「听风怀表」，能倒听三十秒前的走廊回声",
+      "status": "active",
+      "owner": "唐雀",
+      "hidden_agenda": "",
+      "speech_quirk": "",
+      "priority": 60,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "prop_红墨批注尺",
+      "title": "红墨批注尺",
+      "category": "prop",
+      "triggers": [
+        "红墨批注尺",
+        "批注尺",
+        "注尺"
+      ],
+      "content": "归属「沈砚」：号01，女性）：黑色立领扣到顶，手持「红墨批注尺」，一尺拍下就能把歪曲的口供改回原样",
+      "status": "active",
+      "owner": "沈砚",
+      "hidden_agenda": "",
+      "speech_quirk": "",
+      "priority": 60,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "prop_补页胶刷",
+      "title": "补页胶刷",
+      "category": "prop",
+      "triggers": [
+        "补页胶刷",
+        "胶刷"
+      ],
+      "content": "归属「顾迟」：）：总在打瞌睡的懒散老油条，手里握着「补页胶刷」，专修被撕碎的旧卷宗",
+      "status": "active",
+      "owner": "顾迟",
+      "hidden_agenda": "",
+      "speech_quirk": "",
+      "priority": 60,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "rule_1_全员皆为女性",
+      "title": "全员皆为女性",
+      "category": "rule",
+      "triggers": [
+        "全员皆为女性"
+      ],
+      "content": "全员皆为女性，直呼姓名或绰号，严禁误用男性称谓或“他”。",
+      "status": "active",
+      "owner": "",
+      "hidden_agenda": "",
+      "speech_quirk": "",
+      "priority": 55,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "rule_2_回声铁律",
+      "title": "回声铁律",
+      "category": "rule",
+      "triggers": [
+        "回声铁律"
+      ],
+      "content": "回声铁律：在地下三层说出的假话会被墙壁原声重播三次，说百分百大实话则完全免疫。",
+      "status": "active",
+      "owner": "",
+      "hidden_agenda": "",
+      "speech_quirk": "",
+      "priority": 55,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "rule_3_舞台为超现实地下",
+      "title": "舞台为超现实地下异常档案室",
+      "category": "rule",
+      "triggers": [
+        "舞台为超现实地下异常"
+      ],
+      "content": "舞台为超现实地下异常档案室，绝不混入现代办公室或百科黑话。",
+      "status": "active",
+      "owner": "",
+      "hidden_agenda": "",
+      "speech_quirk": "",
+      "priority": 55,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "rule_4_全文坚持白开水直",
+      "title": "全文坚持白开水直叙",
+      "category": "rule",
+      "triggers": [
+        "全文坚持白开水直叙"
+      ],
+      "content": "全文坚持白开水直叙，严禁堆砌华丽比喻和“耳根泛红/呼吸一滞”等俗套。",
+      "status": "active",
+      "owner": "",
+      "hidden_agenda": "",
+      "speech_quirk": "",
+      "priority": 55,
+      "retired_note": ""
+    },
+    {
+      "entry_id": "prop_青铜禁言锁",
+      "title": "青铜禁言锁",
+      "category": "prop",
+      "triggers": [
+        "青铜禁言锁",
+        "禁言锁",
+        "言锁"
+      ],
+      "content": "归属「许雾」：女性）：嘴硬爱装傻，原扣在手腕上的「青铜禁言锁」早已在前一卷碎裂退场、拆下收进铁盒不再佩戴",
+      "status": "retired",
+      "owner": "许雾",
+      "hidden_agenda": "",
+      "speech_quirk": "",
+      "priority": 40,
+      "retired_note": "青铜禁言锁早已碎裂拆下退场，严禁再写成戴在手腕或身上的现役装备"
+    }
+  ]
+}

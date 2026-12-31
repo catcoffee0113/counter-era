@@ -1,0 +1,17 @@
+{
+  "chapter": 3,
+  "title": "怀表倒听三十秒",
+  "volume_id": "vol_02",
+  "patches_applied": 4,
+  "patches_rejected": 0,
+  "anchor_leaks": [],
+  "total_sec": 29.7,
+  "final_metrics": {
+    "pure_words": 1250,
+    "avg_para": 63.2,
+    "dialogue_pct": 25.9,
+    "em_dash_count": 1,
+    "essay_cliche_count": 0,
+    "cross_not_but_count": 0
+  }
+}

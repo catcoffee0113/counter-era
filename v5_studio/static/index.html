@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06080b" />
+  <title>逆世纪 // COUNTER-ERA 设施终控台</title>
+  <link rel="icon" type="image/png" sizes="256x256" href="/static/app_icon.png?v=custom3" />
+  <link rel="shortcut icon" href="/static/counter_era_custom.ico?v=custom3" />
+  <link rel="stylesheet" href="/static/style.css?v=lcorp2" />
+</head>
+<body class="layout-home" data-agent-app="counter-era-v5" data-agent-gpu="idle">
+  <!-- CRT Phosphor Scanlines + Facility Vignette -->
+  <div class="ambient-mesh" aria-hidden="true"></div>
+  <div class="scanline-veil" aria-hidden="true"></div>
+
+  <!-- TOP INDUSTRIAL HAZARD CHEVRON RAIL (COUNTER-ERA Corp Signature) -->
+  <div class="hazard-tape" aria-hidden="true"></div>
+
+  <!-- NATIVE DESKTOP APP TITLEBAR -->
+  <header class="app-titlebar">
+    <div class="titlebar-left">
+      <button id="brandHomeBtn" class="brand-cluster" data-agent-id="nav-home-brand" title="返回控制部主控大厅">
+        <img class="brand-icon" src="/static/app_icon.png?v=custom3" alt="逆世纪主控少女" />
+        <div class="brand-meta">
+          <div class="brand-title">逆世纪 <span class="brand-ver">L-CORP // V5.6</span></div>
+          <div class="brand-sub">FACILITY CONTROL TERMINAL · WHITE-WATER · CATALYST BUS</div>
+        </div>
+      </button>
+
+      <div class="day-counter" title="当前推进天数（与最新章同步）">
+        <span class="day-lbl">DAY</span>
+        <span id="topDayNum" class="day-val">01</span>
+      </div>
+
+      <div class="book-switcher">
+        <select id="bookSelect" class="app-select" data-agent-id="book-select" title="切换隔离收容书目"></select>
+        <button id="btnNewBook" class="app-btn ghost sm" data-agent-id="btn-new-book" title="新建 V5 隔离书目">＋ 新建</button>
+        <button id="btnEditConfig" class="app-btn ghost sm" data-agent-id="btn-edit-config" title="编辑本书设定 / 人物卡 / 世界公理">设定</button>
+      </div>
+    </div>
+
+    <div class="titlebar-right">
+      <button id="gpuPill" class="status-pill idle" data-agent-id="gpu-status-pill" title="点击跳转至情报部实时任务流">
+        <span class="led"></span>
+        <span id="gpuPillText">GPU IDLE</span>
+      </button>
+      <button id="btnCopyAiBrief" class="status-pill cyan" data-agent-id="btn-copy-ai-brief" title="一键复制全书实时状态、红灯词典与 API 指令给 AI 助手">
+        <span class="led"></span>
+        <span>🤖 复制给 AI</span>
+      </button>
+      <button id="agentBusPill" class="status-pill violet" data-agent-id="btn-open-agent-bus" title="打开记录部 AI 助手控制总线与实时接口面板">
+        <span>AI-BUS :5055</span>
+      </button>
+      <div class="top-actions">
+        <button id="btnQuickRoll" class="app-btn amber" data-agent-id="btn-roll">▶ 连跑 20 章</button>
+        <button id="btnQuickStop" class="app-btn crimson" data-agent-id="btn-stop" disabled>■ 安全停止</button>
+        <button id="btnQuickExport" class="app-btn ghost" data-agent-id="btn-export">↓ 导出</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NATIVE WORKBENCH SHELL: SEPHIRAH DEPT RAIL + DRAWER + STAGE + HUD -->
+  <div class="app-shell">
+    <!-- FAR-LEFT SEPHIRAH DEPARTMENT ACTIVITY RAIL -->
+    <nav class="activity-rail" aria-label="设施部门导航">
+      <div class="rail-group">
+        <button class="rail-btn mode-tab dept-control active" data-tab="home" data-agent-id="tab-home" title="控制部 // 主控大厅">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span class="rail-dept">控制部</span>
+          <span class="rail-lbl">大厅</span>
+        </button>
+
+        <button class="rail-btn mode-tab dept-info" data-tab="stream" data-agent-id="tab-stream" title="情报部 // 实时四色作业流">
+          <span id="railGpuDot" class="rail-live-dot hidden"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+          <span class="rail-dept">情报部</span>
+          <span class="rail-lbl">任务流</span>
+        </button>
+
+        <button class="rail-btn mode-tab dept-train" data-tab="prose" data-agent-id="tab-prose" title="培训部 // 正文精读与红绿微创">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span class="rail-dept">培训部</span>
+          <span class="rail-lbl">精读</span>
+          <span id="railChapterBadge" class="rail-mini-count">0</span>
+        </button>
+
+        <button class="rail-btn mode-tab dept-sec" data-tab="council" data-agent-id="tab-council" title="安保部 // 三脑集体越狱创世会议">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="3"/>
+            <circle cx="5" cy="19" r="3"/>
+            <circle cx="19" cy="19" r="3"/>
+            <path d="M10.5 7.5 6.5 16.5M13.5 7.5l4 9M8 19h8"/>
+          </svg>
+          <span class="rail-dept">安保部</span>
+          <span class="rail-lbl">创世</span>
+        </button>
+
+        <button class="rail-btn mode-tab dept-central" data-tab="roadmap" data-agent-id="tab-roadmap" title="中央部 // 十卷百万字星图">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+          <span class="rail-dept">中央部</span>
+          <span class="rail-lbl">星图</span>
+        </button>
+
+        <button class="rail-btn mode-tab dept-record" data-tab="agent" data-agent-id="tab-agent" title="记录部 // AI 助手实时控制总线">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 17 10 11 4 5"/>
+            <line x1="12" y1="19" x2="20" y2="19"/>
+          </svg>
+          <span class="rail-dept">记录部</span>
+          <span class="rail-lbl">AI总线</span>
+        </button>
+      </div>
+
+      <div class="rail-bottom">
+        <button id="btnToggleTree" class="rail-util" data-agent-id="toggle-tree" title="折叠/展开 卷章收容树 (Ctrl+B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="9" y1="3" x2="9" y2="21"/>
+          </svg>
+        </button>
+        <button id="btnToggleHud" class="rail-util" data-agent-id="toggle-hud" title="折叠/展开 右侧收容监控 HUD (Ctrl+J)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <line x1="15" y1="3" x2="15" y2="21"/>
+          </svg>
+        </button>
+        <button id="railConfigBtn" class="rail-util" data-agent-id="rail-config" title="收容设定与人物铁钉卡">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- COLLAPSIBLE LEFT DRAWER: VOLUME / CHAPTER CONTAINMENT TREE -->
+    <aside id="leftDrawer" class="left-drawer panel">
+      <div class="panel-head">
+        <span class="panel-tag">UNIT // 卷章收容单元</span>
+        <span id="chapterCountBadge" class="mono-badge">0 CH</span>
+      </div>
+      <div class="tree-filter">
+        <input id="chapterSearch" type="text" placeholder="检索章号 / 标题..." />
+      </div>
+      <div id="chapterTree" class="chapter-tree"></div>
+    </aside>
+
+    <!-- MAIN CENTER WORKSPACE -->
+    <main class="center-stage panel">
+      <!-- TOP FACILITY SECTOR RIBBON -->
+      <div class="stage-ribbon">
+        <div class="ribbon-crumbs">
+          <span id="activeTabCode" class="ribbon-code">CONTROL-00</span>
+          <span id="activeTabTitle" class="ribbon-title">控制部 · 主控大厅</span>
+          <span id="activeBookRibbon" class="ribbon-book"></span>
+        </div>
+        <div class="ribbon-right">
+          <span id="meltdownRibbonPill" class="meltdown-pill safe">逆流融毁防线: 稳定</span>
+          <span id="sseStatus" class="sse-badge">SSE LINKING...</span>
+        </div>
+      </div>
+
+      <!-- TAB 00: CONTROL DEPARTMENT — COUNTER-ERA FACILITY HOME -->
+      <section id="tab-home" class="tab-pane active">
+        <div class="home-scroll">
+          <!-- FACILITY OPERATOR HERO STAGE -->
+          <div class="hero-stage tac-chamfer anim-stagger" style="--d:0">
+            <div class="hero-glow" aria-hidden="true"></div>
+            <div class="corner-tick tl"></div><div class="corner-tick tr"></div>
+            <div class="corner-tick bl"></div><div class="corner-tick br"></div>
+
+            <div class="hero-main">
+              <div class="operator-monitor">
+                <div class="op-mon-top">
+                  <span class="op-code">OP-00</span>
+                  <span class="op-dot"></span>
+                </div>
+                <div class="hero-emblem-wrap">
+                  <img class="hero-emblem-img" src="/static/app_icon.png?v=custom3" alt="逆世纪主控少女" />
+                  <div class="op-scanline" aria-hidden="true"></div>
+                  <div id="heroLiveRing" class="hero-live-ring"></div>
+                </div>
+                <div class="op-mon-foot">CTRL // ONLINE</div>
+              </div>
+
+              <div class="hero-copy">
+                <div class="hero-kicker">
+                  <span class="risk-tag aleph">ALEPH</span>
+                  <span id="homeEngineTag">COUNTER-ERA V5.6 · 动态世界书 + 酒馆盲演引擎</span>
+                </div>
+                <h1 id="homeBookTitle" class="hero-title">正在连接收容书库...</h1>
+
+                <!-- Angela-style Live Operator Dialogue Ticker -->
+                <div class="operator-comms">
+                  <span class="comms-speaker">OPERATOR &gt;</span>
+                  <span id="operatorSpeech" class="comms-text">主管，正在同步逆流防线与最新章节观测数据……</span>
+                </div>
+
+                <p id="homePremise" class="hero-premise">正在载入当前隔离书目的世界观与核心卖点...</p>
+
+                <div class="hero-cta-row">
+                  <button id="homeBtnRoll" class="app-btn amber lg" data-agent-id="home-roll">▶ 启动连跑 20 章</button>
+                  <button id="homeBtnReadLatest" class="app-btn cyan lg" data-agent-id="home-read-latest">📖 观测最新章</button>
+                  <button id="homeBtnAgentCopy" class="app-btn violet lg" data-agent-id="home-copy-ai">🤖 一键交接给 AI</button>
+                  <button id="homeBtnStream" class="app-btn ghost lg" data-agent-id="home-open-stream">◎ 情报部监控</button>
+                  <button id="homeBtnConfig" class="app-btn ghost lg" data-agent-id="home-config">⚙ 收容设定</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: COUNTER-ERA PE-BOX ENERGY COLLECTOR & 4-WORK-TYPE STRIP -->
+            <div class="hero-telemetry">
+              <div class="pebox-header">
+                <div>
+                  <div class="micro-label">ENKEPHALIN // PE-BOX 百万字产能</div>
+                  <div class="pebox-big-row">
+                    <span id="homeWordsBig" class="pebox-num">0 字</span>
+                    <span id="homePctNum" class="pebox-pct">0.0%</span>
+                  </div>
+                </div>
+                <div class="qliphoth-box" id="homeQliphothBox" title="逆流融毁计数器：0 锚点泄漏即满格安全">
+                  <span class="ql-lbl">QLIPHOTH</span>
+                  <span id="homeQliphothVal" class="ql-val">SAFE</span>
+                </div>
+              </div>
+
+              <!-- Segmented PE-Box Glowing Cells -->
+              <div id="peBoxCells" class="pebox-cells" aria-label="PE-Box 产能采集条"></div>
+
+              <div class="tel-meta-row">
+                <span>章节进度：<b id="homeChRatio" class="amber-txt">0 / 360 章</b></span>
+                <span>当前作业：<b id="homeGpuState" class="emerald-txt">待命</b></span>
+              </div>
+
+              <!-- COUNTER-ERA 4 Iconic Work Types Mapped to V5 Pipeline -->
+              <div class="work-type-grid" id="homeMiniPipeline">
+                <div class="wt-card wt-instinct" data-stage="COUNCIL">
+                  <span class="wt-en">INSTINCT</span>
+                  <span class="wt-zh">本能 · 创世</span>
+                </div>
+                <div class="wt-card wt-insight" data-stage="AUTHOR">
+                  <span class="wt-en">INSIGHT</span>
+                  <span class="wt-zh">洞察 · 作者</span>
+                </div>
+                <div class="wt-card wt-attach" data-stage="WRITER">
+                  <span class="wt-en">ATTACH</span>
+                  <span class="wt-zh">沟通 · 主笔</span>
+                </div>
+                <div class="wt-card wt-repress" data-stage="PATCHER">
+                  <span class="wt-en">REPRESS</span>
+                  <span class="wt-zh">压迫 · 手术</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 CONTAINMENT TELEMETRY KPI DECK -->
+          <div class="kpi-deck anim-stagger" style="--d:1">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">CONTAINMENT // 当前推进</span>
+                <span id="kpiVolTag" class="risk-tag he">VOL 01</span>
+              </div>
+              <div id="kpiLatestCh" class="kpi-big">第 -- 章</div>
+              <div id="kpiLatestTitle" class="kpi-sub">等待第一部落盘章节...</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">ATTACHMENT // 活人节奏</span>
+                <span class="risk-tag zayin">白开水直出</span>
+              </div>
+              <div id="kpiDialogue" class="kpi-big">--%</div>
+              <div id="kpiParaSub" class="kpi-sub">均段字数 -- 字 · 对话驱动</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">QLIPHOTH SHIELD // 防崩塌护盾</span>
+                <span class="risk-tag zayin">ZERO-LEAK</span>
+              </div>
+              <div id="kpiShieldMain" class="kpi-big emerald">0 漏 / 0 套</div>
+              <div id="kpiShieldSub" class="kpi-sub">9B 手术刀累计微创 -- 次</div>
+            </div>
+
+            <div class="kpi-card clickable" id="kpiGlossaryCard" data-agent-id="kpi-glossary" title="点击展开右侧完整观察解封词典">
+              <div class="kpi-top">
+                <span class="kpi-label">OBSERVATION LV. // 读者解封度</span>
+                <span id="kpiGlossaryBadge" class="risk-tag teth">0 / 0</span>
+              </div>
+              <div id="kpiGlossaryMain" class="kpi-big">100%</div>
+              <div class="glossary-meter">
+                <div id="kpiGlossaryBar" class="glossary-meter-fill" style="width: 0%"></div>
+              </div>
+              <div id="kpiGlossarySub" class="kpi-sub">未观测红灯词条会自动推入作者脑</div>
+            </div>
+          </div>
+
+          <!-- ASYMMETRIC LOWER WORKBENCH -->
+          <div class="home-workbench">
+            <!-- LEFT: RECENT CHAPTERS + ISOLATED BOOK SHELF -->
+            <div class="home-col">
+              <div class="deck-card anim-stagger" style="--d:2">
+                <div class="deck-head">
+                  <div>
+                    <div class="deck-tag">OBSERVATION LOGS // 最近落盘章节</div>
+                    <div class="deck-desc">点击任意章节卡片直接进入无干扰精读与红绿微创 DIFF</div>
+                  </div>
+                  <button id="homeOpenAllChapters" class="app-btn ghost sm">打开收容树 ▸</button>
+                </div>
+                <div id="homeRecentChapters" class="recent-ch-grid"></div>
+              </div>
+
+              <div class="deck-card anim-stagger" style="--d:3">
+                <div class="deck-head">
+                  <div>
+                    <div class="deck-tag">ISOLATION CHAMBERS // 逆世纪隔离书架</div>
+                    <div class="deck-desc">每部作品独立收容单元，点击即热切工作区（严格隔离 V4 冻结库）</div>
+                  </div>
+                  <button id="homeNewBookBtn" class="app-btn amber sm">＋ 新建收容单元</button>
+                </div>
+                <div id="homeBookShelf" class="book-shelf-grid"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT: EXTERNAL CATALYST + AI COPILOT QUICK DOCK + CAST E.G.O -->
+            <div class="home-col">
+              <div class="deck-card catalyst-deck anim-stagger" style="--d:2">
+                <div class="deck-head">
+                  <div>
+                    <div class="deck-tag">EXTERNAL CATALYST // 外部异想催化剂工坊</div>
+                    <div class="deck-desc">轻度塞入作者脑 &lt;think&gt; 思维链，剥壳折射防俗套、绝不破世界观</div>
+                  </div>
+                  <span id="catalystModeBadge" class="risk-tag he">SUBTLE</span>
+                </div>
+
+                <div class="dosage-row" id="catalystDosageRow">
+                  <button class="dosage-btn" data-level="off">
+                    <span class="d-code">ZAYIN · OFF</span>
+                    <span class="d-name">关闭</span>
+                  </button>
+                  <button class="dosage-btn active" data-level="subtle">
+                    <span class="d-code">TETH · SUBTLE</span>
+                    <span class="d-name">轻度调味</span>
+                  </button>
+                  <button class="dosage-btn" data-level="medium">
+                    <span class="d-code">HE · MEDIUM</span>
+                    <span class="d-name">中度机关</span>
+                  </button>
+                  <button class="dosage-btn" data-level="bold">
+                    <span class="d-code">WAW · BOLD</span>
+                    <span class="d-name">跨界强催</span>
+                  </button>
+                </div>
+
+                <div class="spark-actions">
+                  <button id="btnDrawWebSpark" class="app-btn cyan full" data-agent-id="btn-spark-web">🎲 联网随机抽一条冷知识塞进下一章 (/spark web)</button>
+                </div>
+
+                <form id="sparkQuickForm" class="spark-form">
+                  <input id="sparkQuickInput" type="text" placeholder="或手动投喂一句反套路脑洞（如：延迟听觉反馈导致说谎卡壳）..." />
+                  <button type="submit" class="app-btn amber sm">投喂</button>
+                </form>
+
+                <div id="homeSparkToast" class="spark-toast hidden"></div>
+                <div id="homeQueueCompact" class="home-queue-box hidden"></div>
+              </div>
+
+              <!-- AGENT-FIRST QUICK BRIDGE RIGHT ON HOME -->
+              <div class="deck-card agent-quick-deck anim-stagger" style="--d:3">
+                <div class="deck-head">
+                  <div>
+                    <div class="deck-tag">AGENT COPILOT BRIDGE // AI 助手零摩擦协同</div>
+                    <div class="deck-desc">Antigravity / Codex / Claude 一键接管：上下文打包、0ms 审计、在线接口调试</div>
+                  </div>
+                  <button id="homeOpenAgentTab" class="app-btn violet sm">进入记录部 ▸</button>
+                </div>
+                <div class="agent-quick-btns">
+                  <button id="homeCopyContextBtn" class="app-btn cyan sm" data-agent-id="copy-context-home">📋 复制全书上下文给 AI</button>
+                  <button id="homeCopyPromptBtn" class="app-btn violet sm" data-agent-id="copy-prompt-home">🤖 复制 AI 接管指令</button>
+                  <button id="homeQuickAuditLatest" class="app-btn ghost sm" data-agent-id="audit-latest-home">⚡ 0ms 审计最新章</button>
+                </div>
+              </div>
+
+              <div class="deck-card anim-stagger" style="--d:4">
+                <div class="deck-head">
+                  <div>
+                    <div class="deck-tag">E.G.O &amp; CAST // 收容人物与专属道具锁</div>
+                    <div class="deck-desc">编号、性别代词与 E.G.O 专属道具 0ms 强锁定</div>
+                  </div>
+                  <button id="homeEditCastBtn" class="app-btn ghost sm">编辑档案</button>
+                </div>
+                <div id="homeCastGrid" class="home-cast-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 01: INFORMATION TEAM — LIVE GPU 4-WORK-TYPE STREAM -->
+      <section id="tab-stream" class="tab-pane">
+        <div id="activeMissionCard" class="mission-hero">
+          <div class="mission-hero-top">
+            <div>
+              <div class="micro-label">INFORMATION TEAM // LIVE FOUR-WORK PIPELINE</div>
+              <h2 id="missionHeadline" class="mission-title">等待下发连跑指令...</h2>
+            </div>
+            <div id="missionClock" class="mission-clock">00:00</div>
+          </div>
+          <div class="stage-pipeline" id="stagePipeline">
+            <div class="stage-node wt-instinct" data-stage="COUNCIL">
+              <span class="node-idx">S1 · INSTINCT</span>
+              <span class="node-name">本能 · 三脑创世</span>
+              <span class="node-sub">BREAKOUT COUNCIL</span>
+            </div>
+            <div class="stage-arrow">→</div>
+            <div class="stage-node wt-insight" data-stage="AUTHOR">
+              <span class="node-idx">S2 · INSIGHT</span>
+              <span class="node-name">洞察 · 作者出纲</span>
+              <span class="node-sub">AUTHORMIND 9B</span>
+            </div>
+            <div class="stage-arrow">→</div>
+            <div class="stage-node wt-attach" data-stage="WRITER">
+              <span class="node-idx">S3 · ATTACHMENT</span>
+              <span class="node-name">沟通 · 白开水主笔</span>
+              <span class="node-sub">COT + ANTI-MELTDOWN</span>
+            </div>
+            <div class="stage-arrow">→</div>
+            <div class="stage-node wt-repress" data-stage="PATCHER">
+              <span class="node-idx">S4 · REPRESSION</span>
+              <span class="node-name">压迫 · 手术刀护栏</span>
+              <span class="node-sub">0MS + 9B SURGICAL</span>
+            </div>
+          </div>
+          <div id="missionSubline" class="mission-subline"></div>
+        </div>
+
+        <div id="queueBanner" class="queue-banner hidden"></div>
+
+        <div class="stream-columns">
+          <div class="stream-col">
+            <div class="sub-head">
+              <span>LIVE TIMELINE // 章节与四色作业执行流</span>
+              <span id="eventCountTag" class="mono-dim">0 EVENTS</span>
+            </div>
+            <div id="missionTimeline" class="timeline-feed"></div>
+          </div>
+          <div class="stream-col narrow">
+            <div class="sub-head">
+              <span>COMMAND FEED // 主管与 AI 协同日志</span>
+            </div>
+            <div id="directorFeed" class="timeline-feed compact"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 02: TRAINING TEAM — EDITORIAL PROSE TERMINAL & RED-GREEN DIFF -->
+      <section id="tab-prose" class="tab-pane">
+        <div class="prose-toolbar">
+          <div class="prose-meta">
+            <span id="proseChapterBadge" class="amber-pill">CH --</span>
+            <span id="proseChapterTitle" class="prose-title">选择左侧章节开始审阅</span>
+          </div>
+          <div class="prose-controls">
+            <div class="seg-group">
+              <button class="seg-btn active" data-prose-view="final">终稿精读(可改)</button>
+              <button class="seg-btn" data-prose-view="diff">红绿微创 DIFF</button>
+              <button class="seg-btn" data-prose-view="plan">戏剧章纲</button>
+              <button class="seg-btn" data-prose-view="raw">微创前初稿</button>
+            </div>
+            <button id="btnAuditChapter" class="app-btn ghost sm">0ms 审计</button>
+            <button id="btnSaveDraft" class="app-btn emerald sm">保存终稿 (Ctrl+S)</button>
+          </div>
+        </div>
+        <div id="proseMetricsStrip" class="metrics-strip"></div>
+        <div id="proseEditorWrap" class="prose-body-wrap">
+          <textarea id="proseEditor" class="prose-textarea" spellcheck="false" placeholder="点击左侧章节读取终稿正文..."></textarea>
+        </div>
+        <div id="proseDiffWrap" class="prose-body-wrap hidden"></div>
+        <div id="prosePlanWrap" class="prose-body-wrap hidden"></div>
+      </section>
+
+      <!-- TAB 03: SECURITY TEAM — 3-BRAIN COLLECTIVE BREAKOUT GENESIS COUNCIL -->
+      <section id="tab-council" class="tab-pane">
+        <div class="council-header">
+          <div>
+            <div class="micro-label">SECURITY TEAM // 三脑统战越狱创世会议室</div>
+            <div id="councilHeadline" class="prose-title">加载中...</div>
+          </div>
+          <div class="council-actions">
+            <select id="councilVolSelect" class="app-select"></select>
+            <button id="btnConveneCouncil" class="app-btn amber sm">⚡ 召开下卷创世会议</button>
+          </div>
+        </div>
+        <div id="councilBody" class="council-body"></div>
+      </section>
+
+      <!-- TAB 04: CENTRAL COMMAND — 10-VOLUME ELASTIC ROADMAP -->
+      <section id="tab-roadmap" class="tab-pane">
+        <div id="roadmapBody" class="roadmap-body"></div>
+      </section>
+
+      <!-- TAB 05: RECORD TEAM — INTERACTIVE AI ASSISTANT CONTROL BUS -->
+      <section id="tab-agent" class="tab-pane">
+        <div class="agent-scroll">
+          <!-- TOP ACTION BAR FOR AI HANDOFF -->
+          <div class="agent-banner">
+            <div>
+              <div class="deck-tag">RECORD TEAM // AI 助手零摩擦操控中枢 (AGENT-FIRST)</div>
+              <div class="deck-desc">
+                暴露本地 <code>HTTP + JSON + SSE</code>、<code>v5ctl.py</code> CLI 与浏览器桥接 <code>window.__COUNTER_ERA_AGENT__</code>；任意 AI 助手无需猜按钮即可全自动读写审计。
+              </div>
+            </div>
+            <div class="agent-banner-actions">
+              <button id="btnAgentCopyBrief" class="app-btn cyan sm">📋 复制实时全书上下文</button>
+              <button id="btnAgentCopyPrompt" class="app-btn violet sm">🤖 复制 AI 接管 Prompt</button>
+              <button id="btnCopySchemaUrl" class="app-btn ghost sm">🔗 复制 Schema URL</button>
+            </div>
+          </div>
+
+          <div class="agent-grid">
+            <!-- LEFT: LIVE API PLAYGROUND + SURGICAL PATCH TESTER -->
+            <div class="agent-col">
+              <div class="agent-card">
+                <div class="sub-head">
+                  <span>LIVE API PLAYGROUND // 实时接口一键调用</span>
+                  <button id="btnCopyAgentJson" class="mini-link">复制结果 JSON</button>
+                </div>
+                <div class="api-quick-bar">
+                  <button class="app-btn ghost sm" data-api-probe="/api/state">GET /api/state</button>
+                  <button class="app-btn ghost sm" data-api-probe="/api/glossary">GET /api/glossary</button>
+                  <button class="app-btn ghost sm" data-api-probe="/api/events">GET /api/events</button>
+                  <button class="app-btn ghost sm" data-api-probe="audit_latest">⚡ 0ms 审计最新章</button>
+                  <button class="app-btn cyan sm" data-api-probe="spark_web">🎲 抽外网催化剂</button>
+                </div>
+                <pre id="agentLiveOutput" class="json-pre compact-pre">点击上方任意接口按钮，实时查看结构化 JSON 响应...</pre>
+              </div>
+
+              <div class="agent-card">
+                <div class="sub-head">
+                  <span>SURGICAL PATCH CONSOLE // 精确微创替换 (自动备份)</span>
+                  <span class="mono-dim">POST /api/chapters/&lt;n&gt;/patch</span>
+                </div>
+                <form id="agentPatchForm" class="patch-form">
+                  <div class="patch-row">
+                    <label class="field-lbl">章号</label>
+                    <input id="patchChInput" class="field-input" type="number" min="1" placeholder="如 12" style="width:96px;" />
+                    <span class="mono-dim">支持精确子串替换，修改前自动写入 backups/</span>
+                  </div>
+                  <input id="patchOldInput" class="field-input" type="text" placeholder="原错句精确子串 (old_text)..." />
+                  <input id="patchNewInput" class="field-input" type="text" placeholder="修正后的新句子 (new_text)..." />
+                  <button type="submit" class="app-btn amber sm">⚡ 执行精确微创替换</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- RIGHT: CLI RECIPES + SCHEMA MANIFEST -->
+            <div class="agent-col">
+              <div class="agent-card">
+                <div class="sub-head"><span>CLI &amp; JS BRIDGE RECIPES // 命令行与前端桥接</span></div>
+                <div class="code-block" id="agentCliRecipes"></div>
+              </div>
+              <div class="agent-card">
+                <div class="sub-head"><span>SELF-DESCRIBING MANIFEST // /api/agent/schema</span></div>
+                <pre id="agentSchemaPre" class="json-pre compact-pre"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PERSISTENT BOTTOM DIRECTOR COMMAND DOCK -->
+      <div class="director-dock">
+        <div class="quick-chips">
+          <button class="chip" data-cmd="连跑20章">▶ 连跑 20 章</button>
+          <button class="chip crimson" data-cmd="安全停止">■ 安全停止</button>
+          <button class="chip cyan" data-cmd="/spark web">🎲 抽外网催化剂</button>
+          <button class="chip" data-cmd="状态">◎ 查 GPU 状态</button>
+          <button class="chip" data-cmd="导出全书">↓ 导出全书</button>
+          <button class="chip" data-cmd="清空导演注入">× 清空注入</button>
+          <button class="chip" data-cmd="/help">? 指令手册</button>
+        </div>
+        <form id="directorForm" class="director-form">
+          <span class="prompt-chevron">MANAGER&gt;</span>
+          <input
+            id="directorInput"
+            data-agent-id="director-input"
+            type="text"
+            autocomplete="off"
+            placeholder="Ctrl+K 下发主管指令：连跑20章 / /spark web / /catalyst subtle / 下一章埋一条新伏笔 / 审计第12章 / 安全停止"
+          />
+          <button type="submit" class="app-btn amber sm" data-agent-id="director-submit">执行 ENTER</button>
+        </form>
+        <div id="commandFeedback" class="command-feedback hidden"></div>
+      </div>
+    </main>
+
+    <!-- COLLAPSIBLE RIGHT HUD: TELEMETRY, OBSERVATION GLOSSARY, CAST E.G.O -->
+    <aside id="rightHud" class="right-hud panel">
+      <div class="panel-head">
+        <span class="panel-tag">HUD // 设施监控与 E.G.O 档案</span>
+        <span id="povTag" class="mono-badge emerald">1ST POV</span>
+      </div>
+
+      <div class="hud-scroll">
+        <section class="hud-section">
+          <div class="hud-title">PE-BOX TELEMETRY // 百万字产能进度</div>
+          <div class="big-stat-row">
+            <div>
+              <div id="statTotalWords" class="big-num">0</div>
+              <div class="micro-label">累计纯字数</div>
+            </div>
+            <div class="stat-right">
+              <div id="statChapterRatio" class="mid-num">0 / 360</div>
+              <div class="micro-label">章节进度</div>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div id="bookProgressBar" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-box">
+              <span class="mini-k">均对话占比</span>
+              <span id="statDial" class="mini-v emerald">--%</span>
+            </div>
+            <div class="mini-box">
+              <span class="mini-k">均段字数</span>
+              <span id="statPara" class="mini-v">--</span>
+            </div>
+            <div class="mini-box">
+              <span class="mini-k">AI 套话 / 排比</span>
+              <span id="statCliche" class="mini-v emerald">0 / 0</span>
+            </div>
+            <div class="mini-box">
+              <span class="mini-k">逆流漏词 / 微创</span>
+              <span id="statShield" class="mini-v amber">0 / 0</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="hud-section">
+          <div class="hud-title-row">
+            <span class="hud-title">OBSERVATION LOG // 读者认知解封词典</span>
+            <span id="glossaryCounts" class="mono-dim">0 绿 / 0 红</span>
+          </div>
+          <div id="glossaryDeck" class="cast-deck"></div>
+        </section>
+
+        <section class="hud-section">
+          <div class="hud-title-row">
+            <span class="hud-title">E.G.O LOCKS // 编号与专属道具锁</span>
+            <button id="btnEditCastQuick" class="mini-link">编辑</button>
+          </div>
+          <div id="castDeck" class="cast-deck"></div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- NATIVE DESKTOP BOTTOM STATUS BAR -->
+  <footer class="app-statusbar">
+    <div class="sb-left">
+      <span class="sb-item strong"><span class="sb-dot"></span>逆世纪 L-CORP FACILITY V5.6</span>
+      <span id="sbWorkDir" class="sb-item mono dim">workspace://...</span>
+    </div>
+    <div class="sb-right">
+      <span id="sbGpuPid" class="sb-item mono">GPU STANDBY</span>
+      <span class="sb-item dim">Ctrl+B 收容树</span>
+      <span class="sb-item dim">Ctrl+J 监控栏</span>
+      <span class="sb-item dim">Ctrl+K 主管指令</span>
+    </div>
+  </footer>
+
+  <!-- MODAL: EDIT BOOK CONFIG / NEW BOOK -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="modalTitle" class="panel-tag">CONFIG // 编辑收容档案</span>
+        <button id="modalClose" class="app-btn ghost sm">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div class="modal-foot">
+        <button id="modalCancel" class="app-btn ghost">取消</button>
+        <button id="modalSave" class="app-btn amber">确认落盘</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=lcorp2"></script>
+</body>
+</html>

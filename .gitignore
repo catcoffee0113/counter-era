@@ -11,3 +11,6 @@ tmp/
 .DS_Store
 Thumbs.db
 counter_era_paper/logs/
+
+counter_era_paper/blind_eval/blind_eval_key.json
+workspaces/

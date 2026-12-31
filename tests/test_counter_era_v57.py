@@ -234,6 +234,74 @@ class CounterEraV57Tests(unittest.TestCase):
         self.assertIn("嘴硬暗中护短", fake.calls[1]["prompt"])
         self.assertNotIn("装傻怕被疏远", fake.calls[1]["prompt"])
 
+    def test_standalone_studio_flask_app_loads_cc0_demo(self) -> None:
+        from pathlib import Path
+        from v5_studio.server import create_app
+
+        demo_dir = Path(__file__).resolve().parent.parent / "examples" / "echo_archive_demo"
+        app = create_app(demo_dir)
+        client = app.test_client()
+
+        r_home = client.get("/")
+        self.assertEqual(r_home.status_code, 200)
+        r_state = client.get("/api/state")
+        self.assertEqual(r_state.status_code, 200)
+        st = r_state.get_json()
+        self.assertEqual(st["book_title"], "零号回声档案室")
+        self.assertEqual(st["stats"]["chapter_count"], 3)
+        self.assertGreaterEqual(st["v56_status"]["lore_total"], 5)
+        self.assertEqual(st["v56_status"]["lore_retired"], 1)
+        self.assertEqual(st["v56_status"]["rehearsal_count"], 1)
+
+        r_lore = client.get("/api/lorebook")
+        self.assertEqual(r_lore.status_code, 200)
+        r_reh = client.get("/api/rehearsals")
+        self.assertEqual(r_reh.status_code, 200)
+        r_ch1 = client.get("/api/chapters/1")
+        self.assertEqual(r_ch1.status_code, 200)
+        self.assertTrue(len(r_ch1.get_json()["draft_final"]) > 300)
+
+    def test_blind_eval_builder_and_statistical_scorer(self) -> None:
+        import tempfile
+        from pathlib import Path
+        from counter_era_paper.blind_eval import DIMENSIONS, build_blind_eval_kit, score_blind_eval
+
+        with tempfile.TemporaryDirectory() as td:
+            tdp = Path(td)
+            html_p, key_p = build_blind_eval_kit(out_dir=tdp, seed=2026057)
+            html_txt = html_p.read_text(encoding="utf-8")
+            self.assertNotIn("E5_counter_era_full", html_txt)
+            self.assertNotIn("E0_vanilla", html_txt)
+            key = json.loads(key_p.read_text(encoding="utf-8"))
+            self.assertEqual(key["n_pairs"], 18)
+
+            # Simulate 3 independent raters agreeing strongly on E5
+            resp_paths = []
+            for r_idx in range(1, 4):
+                votes = {}
+                for pid, meta in key["pairs"].items():
+                    sys_s = meta["system_side"]
+                    alt_s = "B" if sys_s == "A" else "A"
+                    votes[pid] = {
+                        d[0]: (sys_s if (int(pid[1:]) + r_idx) % 9 != 0 else ("Tie" if r_idx == 1 else alt_s))
+                        for d in DIMENSIONS
+                    }
+                rp = tdp / f"r{r_idx}.json"
+                rp.write_text(json.dumps({"rater_id": f"R{r_idx}", "votes": votes}), encoding="utf-8")
+                resp_paths.append(rp)
+
+            rep = score_blind_eval(
+                key_path=key_p,
+                response_paths=resp_paths,
+                out_json=tdp / "rep.json",
+                out_tex=tdp / "tab.tex",
+            )
+            self.assertEqual(rep["n_raters"], 3)
+            self.assertGreater(rep["comparisons"]["E5_vs_E0"]["overall"]["win_pct"], 80.0)
+            self.assertLess(rep["comparisons"]["E5_vs_E0"]["overall"]["sign_test_p"], 0.01)
+            self.assertIsNotNone(rep["agreement"]["overall"]["fleiss_kappa"])
+            self.assertIn(r"\label{tab:human_eval}", rep["latex_table"])
+
 
 if __name__ == "__main__":
     unittest.main()

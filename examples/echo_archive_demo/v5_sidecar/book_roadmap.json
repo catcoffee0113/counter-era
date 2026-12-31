@@ -1,0 +1,21 @@
+{
+  "book_title": "零号回声档案室",
+  "channel_profile": "fanqie_serial",
+  "total_chapters": 16,
+  "estimated_total_chars": 48000,
+  "volumes": [
+    {
+      "volume_index": 2,
+      "volume_id": "vol_02",
+      "title": "地下三层回声暗战",
+      "volume_kind": "fast_intro",
+      "start_chapter": 1,
+      "end_chapter": 16,
+      "subgenre_gameplay": "回声延迟规则博弈 + 档案室派系暗战",
+      "ceiling_reveal": "三年前被抹掉的零号卷宗实为全馆权限母页",
+      "mechanism_upgrade": "许雾掌握回声叠加反制，可短暂改写局部借阅权限",
+      "epilogue_hook_intent": "暗门后响起与许雾一模一样的旧录音"
+    }
+  ],
+  "foreshadows": []
+}
