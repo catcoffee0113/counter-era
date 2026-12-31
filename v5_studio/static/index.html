@@ -7,14 +7,14 @@
   <title>逆世纪 // COUNTER-ERA 设施终控台</title>
   <link rel="icon" type="image/png" sizes="256x256" href="/static/app_icon.png?v=custom3" />
   <link rel="shortcut icon" href="/static/counter_era_custom.ico?v=custom3" />
-  <link rel="stylesheet" href="/static/style.css?v=lcorp2" />
+  <link rel="stylesheet" href="/static/style.css?v=v58_1" />
 </head>
 <body class="layout-home" data-agent-app="counter-era-v5" data-agent-gpu="idle">
   <!-- CRT Phosphor Scanlines + Facility Vignette -->
   <div class="ambient-mesh" aria-hidden="true"></div>
   <div class="scanline-veil" aria-hidden="true"></div>
 
-  <!-- TOP INDUSTRIAL HAZARD CHEVRON RAIL (COUNTER-ERA Corp Signature) -->
+  <!-- TOP INDUSTRIAL HAZARD CHEVRON RAIL (Lobotomy Corp Signature) -->
   <div class="hazard-tape" aria-hidden="true"></div>
 
   <!-- NATIVE DESKTOP APP TITLEBAR -->
@@ -23,8 +23,8 @@
       <button id="brandHomeBtn" class="brand-cluster" data-agent-id="nav-home-brand" title="返回控制部主控大厅">
         <img class="brand-icon" src="/static/app_icon.png?v=custom3" alt="逆世纪主控少女" />
         <div class="brand-meta">
-          <div class="brand-title">逆世纪 <span class="brand-ver">COUNTER-ERA // V5.7</span></div>
-          <div class="brand-sub">FACILITY CONTROL TERMINAL · WHITE-WATER · CATALYST BUS</div>
+          <div class="brand-title">逆世纪 <span class="brand-ver">L-CORP // V5.8</span></div>
+          <div class="brand-sub">DUAL-BRAIN CEREBELLUM · EMOTIONAL LEDGER · ROUGH-VOICE ENGINE</div>
         </div>
       </button>
 
@@ -50,7 +50,7 @@
         <span>🤖 复制给 AI</span>
       </button>
       <button id="agentBusPill" class="status-pill violet" data-agent-id="btn-open-agent-bus" title="打开记录部 AI 助手控制总线与实时接口面板">
-        <span>REST + SSE API</span>
+        <span>AI-BUS :5055</span>
       </button>
       <div class="top-actions">
         <button id="btnQuickRoll" class="app-btn amber" data-agent-id="btn-roll">▶ 连跑 20 章</button>
@@ -174,7 +174,7 @@
         </div>
       </div>
 
-      <!-- TAB 00: CONTROL DEPARTMENT — COUNTER-ERA FACILITY HOME -->
+      <!-- TAB 00: CONTROL DEPARTMENT — LOBOTOMY FACILITY HOME -->
       <section id="tab-home" class="tab-pane active">
         <div class="home-scroll">
           <!-- FACILITY OPERATOR HERO STAGE -->
@@ -200,7 +200,7 @@
               <div class="hero-copy">
                 <div class="hero-kicker">
                   <span class="risk-tag aleph">ALEPH</span>
-                  <span id="homeEngineTag">COUNTER-ERA V5.6 · 动态世界书 + 酒馆盲演引擎</span>
+                  <span id="homeEngineTag">COUNTER-ERA V5.8 · 双脑动态小脑 + 不可逆情感账本 + 糙笔真情引擎</span>
                 </div>
                 <h1 id="homeBookTitle" class="hero-title">正在连接收容书库...</h1>
 
@@ -222,7 +222,7 @@
               </div>
             </div>
 
-            <!-- RIGHT: COUNTER-ERA PE-BOX ENERGY COLLECTOR & 4-WORK-TYPE STRIP -->
+            <!-- RIGHT: LOBOTOMY PE-BOX ENERGY COLLECTOR & 4-WORK-TYPE STRIP -->
             <div class="hero-telemetry">
               <div class="pebox-header">
                 <div>
@@ -246,7 +246,7 @@
                 <span>当前作业：<b id="homeGpuState" class="emerald-txt">待命</b></span>
               </div>
 
-              <!-- COUNTER-ERA 4 Iconic Work Types Mapped to V5 Pipeline -->
+              <!-- Lobotomy 4 Iconic Work Types Mapped to V5 Pipeline -->
               <div class="work-type-grid" id="homeMiniPipeline">
                 <div class="wt-card wt-instinct" data-stage="COUNCIL">
                   <span class="wt-en">INSTINCT</span>
@@ -337,8 +337,28 @@
               </div>
             </div>
 
-            <!-- RIGHT: EXTERNAL CATALYST + AI COPILOT QUICK DOCK + CAST E.G.O -->
+            <!-- RIGHT: V5.8 DUAL-BRAIN & EMOTION DECK + EXTERNAL CATALYST + AI COPILOT + CAST -->
             <div class="home-col">
+              <!-- V5.8 DUAL-BRAIN CEREBELLUM & IRREVERSIBLE EMOTIONAL ARC LEDGER -->
+              <div class="deck-card v58-deck anim-stagger" style="--d:1">
+                <div class="deck-head">
+                  <div>
+                    <div class="deck-tag">V5.8 DUAL-BRAIN &amp; EMOTION // 双脑炼炉与不可逆情感账本</div>
+                    <div class="deck-desc">小脑分情景动态控制向量（0.55/0.25/0.20）+ 糙笔真情模式 + 人物关系不可逆升温</div>
+                  </div>
+                  <span id="v58PackBadge" class="risk-tag teth">未炼制</span>
+                </div>
+
+                <div class="v58-controls-row">
+                  <button id="btnV58ToggleRough" class="app-btn emerald sm" data-agent-id="btn-v58-rough">🔥 糙笔真情：开启</button>
+                  <button id="btnV58ForgeTags" class="app-btn amber sm" data-agent-id="btn-v58-forge">⚡ 一键炼制双脑小脑包</button>
+                  <span id="v58BridgeMeta" class="mono-dim" style="font-size:11px;">OOS Bridge --</span>
+                </div>
+                <div id="v58ForgeToast" class="spark-toast hidden"></div>
+
+                <div id="v58EmotionBonds" class="v58-bonds-list"></div>
+              </div>
+
               <div class="deck-card catalyst-deck anim-stagger" style="--d:2">
                 <div class="deck-head">
                   <div>
@@ -612,13 +632,13 @@
     <!-- COLLAPSIBLE RIGHT HUD: TELEMETRY, OBSERVATION GLOSSARY, CAST E.G.O -->
     <aside id="rightHud" class="right-hud panel">
       <div class="panel-head">
-        <span class="panel-tag">HUD // 实时监控与世界观档案</span>
+        <span class="panel-tag">HUD // 设施监控与 E.G.O 档案</span>
         <span id="povTag" class="mono-badge emerald">1ST POV</span>
       </div>
 
       <div class="hud-scroll">
         <section class="hud-section">
-          <div class="hud-title">CORPUS TELEMETRY // 百万字产能进度</div>
+          <div class="hud-title">PE-BOX TELEMETRY // 百万字产能进度</div>
           <div class="big-stat-row">
             <div>
               <div id="statTotalWords" class="big-num">0</div>
@@ -662,7 +682,7 @@
 
         <section class="hud-section">
           <div class="hud-title-row">
-            <span class="hud-title">ENTITY &amp; PROP LOCKS // 编号与专属道具锁</span>
+            <span class="hud-title">E.G.O LOCKS // 编号与专属道具锁</span>
             <button id="btnEditCastQuick" class="mini-link">编辑</button>
           </div>
           <div id="castDeck" class="cast-deck"></div>
@@ -674,7 +694,7 @@
   <!-- NATIVE DESKTOP BOTTOM STATUS BAR -->
   <footer class="app-statusbar">
     <div class="sb-left">
-      <span class="sb-item strong"><span class="sb-dot"></span>COUNTER-ERA STUDIO V5.7</span>
+      <span class="sb-item strong"><span class="sb-dot"></span>逆世纪 L-CORP FACILITY V5.8</span>
       <span id="sbWorkDir" class="sb-item mono dim">workspace://...</span>
     </div>
     <div class="sb-right">
@@ -700,6 +720,6 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=v57clean"></script>
+  <script src="/static/app.js?v=v58_1"></script>
 </body>
 </html>

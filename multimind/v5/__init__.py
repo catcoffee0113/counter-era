@@ -1,4 +1,4 @@
-"""COUNTER-ERA (V5.7) Cognitive Long-Form Fiction Engine (Standalone Open-Source Release)."""
+"""COUNTER-ERA (V5.8) Dual-Brain Cognitive Long-Form Fiction Engine (Standalone Open-Source Release)."""
 from .contracts import (
     EventGraph,
     EventNode,
@@ -28,6 +28,7 @@ from .cot_writer import (
     HUMAN_CADENCE_BY_REGISTER,
     HUMAN_CADENCE_FIRST_PERSON,
     ORNATE_NOIR_SOFT_BANS,
+    ORNATE_POSE_SOFT_COOL_TERMS,
     PROMPT_META_LEAK_TERMS,
     V5_WRITER_PROFILES,
     CoTRelayWriter,
@@ -77,11 +78,13 @@ from .concept_glossary import (
 )
 from .catalyst_engine import (
     CATALYST_STRENGTHS,
+    CATALYST_TONE_PROFILES,
     LOCAL_CATALYST_BANK,
     UNIVERSAL_CLICHE_GUILLOTINE,
     CatalystCard,
     CatalystEngine,
     fetch_live_web_catalyst,
+    infer_catalyst_tone,
 )
 from .lorebook_rehearsal import (
     LORE_CATEGORIES,
@@ -96,7 +99,36 @@ from .lorebook_rehearsal import (
     build_actor_mind_cards,
     should_rehearse_block,
 )
-from .pipeline import LocalLlamaClient, TrueV5ChapterRun, TrueV5Pipeline, launch_local_llama
+from .emotional_arc_ledger import (
+    EMOTIONAL_SPECTRUM_PATTERNS,
+    RELATIONSHIP_STAGES,
+    EmotionalArcLedger,
+    EmotionalBeatDirective,
+    RelationshipBond,
+    audit_chapter_emotion,
+    make_pair_key,
+)
+from .book_corpus_forger import (
+    DEFAULT_ORNATE_POSE_COOL_TERMS,
+    DUMMY_ANCHOR_NAME_POOL,
+    MICRO_SCENE_MODE_SPECS,
+    REGISTER_TO_MODE_ALIAS,
+    BookCorpusForger,
+    BookCorpusPack,
+    MicroSceneModePack,
+    extract_cast_names_and_chars,
+    load_clean_sample_paragraphs,
+    pick_disjoint_dummy_names,
+    sanitize_bpe_colliding_shields,
+    write_control_vector_gguf,
+)
+from .pipeline import (
+    LocalLlamaClient,
+    TrueV5ChapterRun,
+    TrueV5Pipeline,
+    draft_chapter_dual_brain,
+    launch_local_llama,
+)
 
 __all__ = [
     "EventGraph", "EventNode", "FabulaEvent", "FabulaEventLedger", "NarrativeFeedback",
@@ -105,21 +137,28 @@ __all__ = [
     "DramaticAuthorMind", "DramaticChapterPlan", "DramaticSceneBlock", "PayoffLedgerEntry",
     "ReaderPayoffLedger", "build_dramatic_author_prompt", "infer_protagonist_name",
     "strip_echoed_opening_seed", "CONTAMINANT_SHIELD_TERMS", "HUMAN_CADENCE_BY_REGISTER",
-    "HUMAN_CADENCE_FIRST_PERSON", "ORNATE_NOIR_SOFT_BANS", "PROMPT_META_LEAK_TERMS",
-    "V5_WRITER_PROFILES", "CoTRelayWriter", "RelayBlockArtifact", "RelayDraftResult",
-    "build_pink_elephant_logit_bias", "build_relay_block_prompt", "PatchDecision",
-    "SurgicalPatchReport", "fix_deterministic_micro_glitches", "review_and_patch_chapter",
-    "scan_deterministic_glitches", "CHANNEL_LENGTH_PROFILES", "COLD_OPEN_MODES",
-    "VOLUME_KINDS", "VOLUME_PHASES", "CrossVolumeForeshadow", "ElasticBookRoadmap",
-    "ElasticVolumeSpec", "MacroBookArchitect", "MacroPacingController", "VolumePhaseDirective",
-    "build_elastic_roadmap_prompt", "validate_elastic_roadmap", "MOOD_TAGS", "ChapterBeatSeed",
-    "CouncilTurn", "DeadlockBrief", "MiniArcSpec", "V5BreakoutCouncil", "VolumeBeatSheet",
-    "audit_volume_beat_sheet", "build_deadlock_brief", "DESIGN_DOC_JARGON_TERMS",
-    "ConceptEntry", "ConceptGlossary", "scan_design_doc_jargon", "seed_concepts_from_book_config",
-    "CATALYST_STRENGTHS", "LOCAL_CATALYST_BANK", "UNIVERSAL_CLICHE_GUILLOTINE",
-    "CatalystCard", "CatalystEngine", "fetch_live_web_catalyst", "LORE_CATEGORIES",
-    "LORE_STATUSES", "ActorMindCard", "AsymmetricActorRehearsal", "DynamicLorebook",
-    "LoreEntry", "LoreSelection", "RehearsalTranscript", "RehearsalTurn",
-    "build_actor_mind_cards", "should_rehearse_block", "LocalLlamaClient",
-    "TrueV5ChapterRun", "TrueV5Pipeline", "launch_local_llama",
+    "HUMAN_CADENCE_FIRST_PERSON", "ORNATE_NOIR_SOFT_BANS", "ORNATE_POSE_SOFT_COOL_TERMS",
+    "PROMPT_META_LEAK_TERMS", "V5_WRITER_PROFILES", "CoTRelayWriter", "RelayBlockArtifact",
+    "RelayDraftResult", "build_pink_elephant_logit_bias", "build_relay_block_prompt",
+    "PatchDecision", "SurgicalPatchReport", "fix_deterministic_micro_glitches",
+    "review_and_patch_chapter", "scan_deterministic_glitches", "CHANNEL_LENGTH_PROFILES",
+    "COLD_OPEN_MODES", "VOLUME_KINDS", "VOLUME_PHASES", "CrossVolumeForeshadow",
+    "ElasticBookRoadmap", "ElasticVolumeSpec", "MacroBookArchitect", "MacroPacingController",
+    "VolumePhaseDirective", "build_elastic_roadmap_prompt", "validate_elastic_roadmap",
+    "MOOD_TAGS", "ChapterBeatSeed", "CouncilTurn", "DeadlockBrief", "MiniArcSpec",
+    "V5BreakoutCouncil", "VolumeBeatSheet", "audit_volume_beat_sheet", "build_deadlock_brief",
+    "DESIGN_DOC_JARGON_TERMS", "ConceptEntry", "ConceptGlossary", "scan_design_doc_jargon",
+    "seed_concepts_from_book_config", "CATALYST_STRENGTHS", "CATALYST_TONE_PROFILES",
+    "LOCAL_CATALYST_BANK", "UNIVERSAL_CLICHE_GUILLOTINE", "CatalystCard", "CatalystEngine",
+    "fetch_live_web_catalyst", "infer_catalyst_tone", "LORE_CATEGORIES", "LORE_STATUSES",
+    "ActorMindCard", "AsymmetricActorRehearsal", "DynamicLorebook", "LoreEntry",
+    "LoreSelection", "RehearsalTranscript", "RehearsalTurn", "build_actor_mind_cards",
+    "should_rehearse_block", "EMOTIONAL_SPECTRUM_PATTERNS", "RELATIONSHIP_STAGES",
+    "EmotionalArcLedger", "EmotionalBeatDirective", "RelationshipBond", "audit_chapter_emotion",
+    "make_pair_key", "DEFAULT_ORNATE_POSE_COOL_TERMS", "DUMMY_ANCHOR_NAME_POOL",
+    "MICRO_SCENE_MODE_SPECS", "REGISTER_TO_MODE_ALIAS", "BookCorpusForger", "BookCorpusPack",
+    "MicroSceneModePack", "extract_cast_names_and_chars", "load_clean_sample_paragraphs",
+    "pick_disjoint_dummy_names", "sanitize_bpe_colliding_shields", "write_control_vector_gguf",
+    "LocalLlamaClient", "TrueV5ChapterRun", "TrueV5Pipeline", "draft_chapter_dual_brain",
+    "launch_local_llama",
 ]

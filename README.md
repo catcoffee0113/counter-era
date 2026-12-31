@@ -1,13 +1,14 @@
-# COUNTER-ERA (V5.7) — Cognitive Long-Horizon Fiction Engine for Local 9B LLMs
+# COUNTER-ERA (V5.8) — Dual-Brain Cognitive Long-Horizon Fiction Engine for Local 9B LLMs
 
 <p align="center">
-  <img src="assets/fig1_architecture.png" width="96%" alt="COUNTER-ERA V5.6/V5.7 Single-GPU Dual-9B Cognitive Architecture">
+  <img src="assets/fig1_architecture.png" width="96%" alt="COUNTER-ERA V5.7/V5.8 Single-GPU Dual-9B Cognitive Architecture">
 </p>
 
-> **Official Code, CC0 Benchmarks, and Paper Artifacts for:**  
-> *COUNTER-ERA: Overcoming Long-Horizon Prose Collapse in 9B Local LLMs via Closed-CoT Cadence Injection, Pink-Elephant Logit Shielding, and Asymmetric Blind Actor Rehearsal*
+> **Author & Maintainer:** **Junzhuo Wan** (Independent Researcher · `2807460786@qq.com` · GitHub: [@catcoffee0113](https://github.com/catcoffee0113))  
+> **Primary Paper (V5.7):** *COUNTER-ERA: Overcoming Long-Horizon Prose Collapse in 9B Local LLMs via Closed-CoT Cadence Injection, Pink-Elephant Logit Shielding, and Asymmetric Blind Actor Rehearsal* ([PDF](counter_era_paper/paper/COUNTER_ERA_2026_Wan.pdf))  
+> **V5.8 Dual-Brain Extension Report:** *COUNTER-ERA V5.8: Cerebellar Cross-Brain Control Vectors, Book-Init Corpus Forging, and Irreversible Emotional Arc Ledgers for Long-Form Fiction* ([PDF](counter_era_paper/paper/COUNTER_ERA_V58_DualBrain_2026_Wan.pdf))
 
-Run book-scale ($100{,}000+$ to $350{,}000+$ character) serial fiction entirely on a **single 8 GB consumer GPU (RTX 5060)** at **\$0 marginal API cost** (`33.8 s/chapter`), without succumbing to long-horizon simile drift, negative-prompt voice collapse, macro plot-looping, or mono-model dialogue flattening.
+Run book-scale ($100{,}000+$ to $350{,}000+$ character) serial fiction entirely on a **single 8 GB consumer GPU (RTX 5060)** at **\$0 marginal API cost** (`33.8 s/chapter`), without succumbing to long-horizon simile drift, negative-prompt voice collapse, emotional plateauing, macro plot-looping, or mono-model dialogue flattening.
 
 ---
 
@@ -22,6 +23,12 @@ Run book-scale ($100{,}000+$ to $350{,}000+$ character) serial fiction entirely 
 | **Exp 3 (`3x16 ch`)** | C2 COUNTER-ERA vs. C1 Naive Committee | Plot-Loop Pairs **`3.67 -> 0.00`**, Coverage **`100%`**, Cast Retention **`100%`** | All 3 genres |
 | **Exp 4 (`101 ch`)** | Live V5.6 (Ch 99–101) vs. V5.4.2 (Ch 1–98) | Simile **`-94.1%`**, Wrist **`-85.3%`**, Walls **`196 -> 0`**, Hooks `1 -> 3/3` | `311,698` pure words |
 | **Exp 5 (`108 calls`)** | 3-Family Position-Debiased Judges + Pilot Human | Naturalness **`12W-1L` (`96.3%` non-loss)**, Pacing **`15W-4L`**; Human **`0/18` losses** | `p = 0.0034` / `0.0192` |
+
+### What's New in V5.8 (Dual-Brain Cerebellar Steering + Emotional Vitality Architecture)
+- **Cross-Brain Cerebellar Control Vectors (`book_corpus_forger.py` + `pipeline.py`)**: Projects style/emotion representations from an independent 12-layer BERT-based Chinese literary critic (`768d -> 4096d`, overdetermined ridge bridge `N=749`, 5-fold OOS cosine **`0.7587`**) into lightweight (`<150 KB`) native `llama.cpp` GGUF v3 control vectors (`Layers 22–30`) via our Golden-Ratio Triple-Latent-Shield formula (`0.55 v_deai + 0.25 v_book + 0.20 v_scene_contrast`). On Classical Xianxia (`scale=2.6`), adding the 9B cerebellar vector orthogonally boosts genre fidelity **4.5x** (`0.091 -> 0.413`), cuts `Q/1k` by **`-63%`**, and eliminates rhetorical questions (`1 -> 0`) and dialogue stiffness (`2 -> 0`).
+- **Book-Init LLM Corpus Forger & BPE Character-Disjoint Shield Law (`book_corpus_forger.py`)**: Forges book-specific micro-scene cadence slices and `-12.0` shield lists once at book init (`31.5 s`), strictly enforcing zero single-character overlap between dummy shield anchors and target `cast_cards` so BPE sub-token protection never nullifies the Pink-Elephant shield.
+- **Rough-Emotional Voice & Irreversible `EmotionalArcLedger` (`emotional_arc_ledger.py` + `cot_writer.py`)**: Applies gentle `-1.9` cooling on manicured AI micro-poses (`指尖/垂着眼/顿了顿/...`), cutting ornate poses **`-71.6%` (`4.12 -> 1.17/1k`, `0.00/1k` at emotional climax)** while breaking the 101-chapter `97% door_kick_in` emotional plateau with irreversible relationship milestones and an explicit **Intimacy-Target Boundary Lock**.
+- **Tone-Aware Multi-Dimensional Catalyst Engine (`catalyst_engine.py` + `genesis_council.py`)**: Routes solemn survival/emotional novels (`epic_emotional`) to `moral_dilemma`, `physical_omen`, and `emotional_spark` sparks instead of anomaly-comedy rule exploits, validated across a full 22-chapter (`73,131`-word) autonomous live volume with **`0/22` anchor leaks (`0.0%`)**, **`0.18/1k` em-dashes**, **`0.12/1k` ornate poses**, and **`10.9` warmth + `4.3` vulnerability beats/chapter**.
 
 ### What's New in V5.7 (Closed-Loop Fixes from Paper Error Analysis)
 - **Stage-1 Prefix-Copy Dominance Guard (`dramatic_plan.py` + `lorebook_rehearsal.py`)**: Automatically extracts 3-character base prop triggers (e.g., `碎裂引魂铃 -> 引魂铃`) and clears Block 1's `opening_seed` at `0 ms` whenever an unrequested retired prop leaks into the opening prefix—preventing prefix copy-attention from overriding Stage 3's `-2.8` logit cooling.

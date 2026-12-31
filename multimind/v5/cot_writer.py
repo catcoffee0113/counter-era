@@ -37,7 +37,7 @@ from .lorebook_rehearsal import (
 
 
 # Curated 350-460 char desensitized real-human cadence slices by emotion register
-# (derived from multimind/profiles/counter_era_paper/cc0_cadence.py (100% CC0 clean-room), strictly stripped
+# (derived from multimind/profiles/original_human_anchors_v1.json, strictly stripped
 # of system panels; every proper noun below is auto-shielded at -12.0 logit_bias).
 HUMAN_CADENCE_BY_REGISTER: dict[str, str] = {
     "anxious_drift": "阿满赶紧把歪掉的袖口抻平，又低头拍了拍裤腿上的灰，拍完也还是灰扑扑的，但起码看着没那么狼狈。\n\n至少，认错的架势得先摆足……\n\n梧桐巷口那张红漆凳平时坐着挺顺腿，可今天被周婶这么一动不动盯着，阿满坐着浑身不自在，往左挪不是，往右挪也不是。\n\n屋里没话可聊，脑子里转了三圈也没想出个圆过去的由头，尴尬得恨不得钻进墙角那口青瓷缸里躲半天。\n\n阿满自己都有点搞不清在虚什么，除了把老梁那杆黄铜秤偷偷借去压咸菜，正经活儿一件也没耽误。",
@@ -88,12 +88,18 @@ ORNATE_NOIR_SOFT_BANS: tuple[str, ...] = (
 # Hard-banned AI anatomy / cliché / prompt-meta tokens (-12.0)
 HARD_BAN_CLICHE_TERMS: tuple[str, ...] = ("喉结",) + PROMPT_META_LEAK_TERMS
 
-# Calibrated simile-structure cooling: covers Qwen3.5 composite simile tokens so prose matches real CC0 原创白开水 plain water (1.0-2.0 / 1k chars)
+# Calibrated simile-structure cooling: covers Qwen3.5 composite simile tokens so prose matches real 《脑叶》 plain water (1.0-2.0 / 1k chars)
 SIMILE_COOLING_TERMS: tuple[str, ...] = (
     "像是", "像是在", "似的", "就像", "如同", "得像", "好像", "仿佛在", "好似在", "倒像是",
     "像被", "像只", "像把", "像个", "像块", "像条", "像根", "像座", "像颗", "像团", "像片",
 )
 SIMILE_ROOT_CHAR = "像"
+
+# V5.8 "Rough-Voice High-Emotion" soft cooling: gently cools manicured white-glove AI micro-poses (-1.9)
+# without banning normal words, freeing budget for raw, unfiltered human emotion ("文笔糙一点，情感饱满一点").
+ORNATE_POSE_SOFT_COOL_TERMS: tuple[str, ...] = (
+    "指尖", "垂着眼", "顿了顿", "弧度", "摩挲", "泛着", "细微的", "微不可察", "轻笑一声", "勾起",
+)
 
 V5_WRITER_PROFILES: dict[str, dict[str, Any]] = {
     "writing_dpo": {
@@ -477,10 +483,14 @@ def clean_relay_output(raw_text: str, *, prev_tail: str = "") -> str:
     text = normalize_chinese_quotes(text)
     # Split accidentally space-merged speaker turns (`……。” “……`) into clean paragraphs
     text = re.sub(r"”[ \t]+“", "”\n\n“", text)
-    # Deduplicate if model echoed the last sentence OR penultimate-paragraph opening dialogue of previous block
+    # Deduplicate if model echoed the last paragraph, last sentence, OR penultimate-paragraph opening dialogue of previous block
     if prev_tail:
         tail_clean = normalize_chinese_quotes(prev_tail)
         tail_candidates: list[str] = []
+        raw_tail_paras = [p.strip() for p in re.split(r"\n+", tail_clean) if len(p.strip()) >= 8]
+        if raw_tail_paras:
+            # Check full closing paragraph FIRST so multi-clause dialogue lines ("走。"老赵……"……！") strip cleanly!
+            tail_candidates.append(raw_tail_paras[-1])
         for pat in (r"[。！？\n]+", r"[。！？，；\n]+"):
             parts = [s.strip() for s in re.split(pat, tail_clean) if len(s.strip()) >= 8]
             if parts and parts[-1] not in tail_candidates:
@@ -531,6 +541,9 @@ def build_pink_elephant_logit_bias(
     protected_names: Sequence[str],
     profile_name: str = "writing_dpo",
     extra_soft_bans: Sequence[str] = (),
+    extra_shield_terms: Sequence[str] = (),
+    rough_emotional_voice: bool = False,
+    ornate_pose_cool_terms: Sequence[str] = (),
 ) -> list[list[Any]]:
     """Build llama-server ``logit_bias`` array combining anchor shield, cliché bans, and em-dash control."""
     cfg = V5_WRITER_PROFILES.get(profile_name, V5_WRITER_PROFILES["writing_dpo"])
@@ -544,15 +557,44 @@ def build_pink_elephant_logit_bias(
         + [t for t in DESIGN_DOC_JARGON_TERMS if t not in protected]
         + [str(x).strip() for x in extra_soft_bans if str(x).strip()]
     ))
+    merged_shields = tuple(dict.fromkeys(
+        list(CONTAMINANT_SHIELD_TERMS)
+        + list(HARD_BAN_CLICHE_TERMS)
+        + [str(x).strip() for x in extra_shield_terms if str(x).strip() and str(x).strip() not in protected]
+    ))
     bias_fn = tracker.make_logit_bias_builder(
         protected_names=protected,
-        extra_shield_terms=CONTAMINANT_SHIELD_TERMS + HARD_BAN_CLICHE_TERMS,
+        extra_shield_terms=merged_shields,
         extra_shield_bias=float(cfg["anchor_shield_bias"]),
         include_modern_shield=False,
         soft_ban_terms=soft_bans,
         soft_ban_bias=float(cfg["soft_ban_bias"]),
     )
     bias_map: dict[str, float] = dict(bias_fn(backend))
+
+    # V5.8 opt-in Rough-Voice High-Emotion gentle cooling on manicured white-glove micro-poses (-1.9)
+    if rough_emotional_voice:
+        pose_terms = tuple(ornate_pose_cool_terms) if ornate_pose_cool_terms else ORNATE_POSE_SOFT_COOL_TERMS
+        prot_ids_pose: set[int] = set()
+        for pn in protected:
+            try:
+                res = backend.api("/tokenize", {"content": pn, "add_special": False}, timeout=20)
+                for tid in res.get("tokens", ()):
+                    if isinstance(tid, int):
+                        prot_ids_pose.add(tid)
+            except Exception:
+                pass
+        for term in pose_terms:
+            if not term or term in protected:
+                continue
+            try:
+                res = backend.api("/tokenize", {"content": term, "add_special": False}, timeout=20)
+                tids = [int(t) for t in res.get("tokens", ()) if isinstance(t, int)]
+            except Exception:
+                tids = []
+            if tids and tids[0] not in prot_ids_pose:
+                k = str(tids[0])
+                bias_map[k] = round(min(bias_map.get(k, 0.0), -1.9), 2)
 
     # Directly suppress em-dash ("——") token(s) to cure Writing-DPO's English punctuation tic
     em_bias = float(cfg.get("em_dash_bias", -2.8))
@@ -618,6 +660,9 @@ def build_relay_block_prompt(
     lorebook_note: str = "",
     rehearsal_note: str = "",
     use_opening_seed: bool = True,
+    cadence_override: str = "",
+    rough_emotional_voice: bool = False,
+    emotional_note: str = "",
 ) -> tuple[str, str, str]:
     """Return ``(user_prompt, closed_think_prefill, prose_seed_prefill)`` for one relay block."""
     is_first = block_index == 1
@@ -667,6 +712,8 @@ def build_relay_block_prompt(
         user_parts.append("\n" + rehearsal_note.strip())
     if scene_packet_note.strip():
         user_parts.append(f"世界状态与试演边界：{scene_packet_note.strip()}")
+    if emotional_note.strip():
+        user_parts.append("\n" + emotional_note.strip())
     if is_last:
         user_parts.append(
             f"\n本段是本章收尾，最后 1–2 句干净利落落地这个章尾钩子就停笔：{plan.chapter_hook.hook_payload}"
@@ -678,18 +725,36 @@ def build_relay_block_prompt(
 
     # 2) Compact closed <think> with matched raw human cadence + plain-Chinese Fact Nails
     cadence_bank = HUMAN_CADENCE_FIRST_PERSON if is_fp else HUMAN_CADENCE_BY_REGISTER
-    cadence = cadence_bank.get(block.emotion_register, cadence_bank["banter_friction"])
+    cadence = (
+        cadence_override.strip()
+        if cadence_override.strip()
+        else cadence_bank.get(block.emotion_register, cadence_bank["banter_friction"])
+    )
     nails_text = "\n".join(f"- {n}" for n in block.fact_nails)
     pov_think_line = (
         f"记住：全程死守第一人称“我”视角（“我”即{protag or '主角'}，旁白绝不切成第三人称），直接贴着“我”的嘴硬脑内吐槽写，"
         if is_fp
         else "记住：全程死守第三人称紧贴主角视角（旁白绝不漏出“我”），"
     )
+    rough_voice_think = (
+        "【V5.8 糙笔真情铁律】故意把文笔放糙、放直、放满真情绪！别端着架子写精致散文，别给每句对白硬塞“指尖敲桌/垂着眼/顿了顿/台灯映影子”这种摆拍微动作；"
+        "句子宁可大白话、带点口语碎碎念和直白感叹，也要把人物当下滚烫的委屈、慌张、发狠、护短和心里话痛痛快快砸出来，绝不端着敷衍！"
+        if rough_emotional_voice
+        else ""
+    )
+    intimacy_lock_think = ""
+    if emotional_note and "情感与亲密对象死锁" in emotional_note:
+        for _ln in emotional_note.splitlines():
+            if "情感与亲密对象死锁" in _ln:
+                intimacy_lock_think = _ln.strip() + " "
+                break
     think_prefill = (
         f"{cadence}\n\n"
         f"【本段硬事实（绝不写反，死守站位与逻辑）】\n{nails_text}\n\n"
         f"嗯，把文字当成最平庸、最素净、最顺口的白开水来写（放开写足约 {block.target_words} 字，绝不赶场压缩！）："
         f"{pov_think_line}"
+        f"{rough_voice_think}"
+        f"{intimacy_lock_think}"
         f"95% 的句子就老老实实直白写谁干了什么、说了什么、心里怎么犯嘀咕，自然多带点“其实、不过、反正、大概、行吧、算了”这类平时说话的口语连接；"
         f"真遇到压抑或大场面，只用一句直白具象的大画面一笔点完就收，绝不往上叠花哨修饰，也绝不写“耳根发红/呼吸一滞/刀抵下巴”这种俗套；"
         f"段落保持 35–75 字的手机端透气长度（绝不写成 150 字砖头长段），双人在场保持 35%–45% 活人对话摩擦；绝不塞入程序/策划案黑话或英文单词（如 fifth/layer/hall）；"
@@ -759,7 +824,7 @@ class CoTRelayWriter:
         block_index: int,
     ) -> str:
         """V5.3 Free-Flow Writing-DPO Loosening Pass: breaks dense walls into breathing 35-55 char
-        CC0 原创白开水 short paragraphs, smooths stiff transitions, and allows natural expansion (0.85x-1.50x)
+        《脑叶》 short paragraphs, smooths stiff transitions, and allows natural expansion (0.85x-1.50x)
         while atomically preserving every plot beat, protected name, POV lock, and grounded concept.
         """
         orig = str(block_text or "").strip()
@@ -847,6 +912,9 @@ class CoTRelayWriter:
         force_rehearsal_blocks: Sequence[int] = (),
         rehearsal_turns: int = 6,
         precomputed_rehearsals: Mapping[int, str] | None = None,
+        book_corpus_pack: Any = None,
+        rough_emotional_voice: bool = False,
+        emotional_note: str = "",
     ) -> RelayDraftResult:
         t_all = time.monotonic()
         # Automatically protect every cast/jargon name in the plan so decode shield never touches them
@@ -855,12 +923,18 @@ class CoTRelayWriter:
             auto_protected.extend(blk.present_cast)
             auto_protected.extend(blk.offstage_voices)
         auto_protected.extend(plan.jargon_budget)
+        pack_shields: tuple[str, ...] = tuple(getattr(book_corpus_pack, "shield_terms", ()) or ())
+        pack_pose_cool: tuple[str, ...] = tuple(getattr(book_corpus_pack, "ornate_pose_cool_terms", ()) or ())
+        use_rough = bool(rough_emotional_voice or (book_corpus_pack is not None and getattr(book_corpus_pack, "rough_voice_enabled", False)))
         logit_bias = build_pink_elephant_logit_bias(
             self.backend,
             self.tracker,
             protected_names=auto_protected,
             profile_name=self.profile,
             extra_soft_bans=extra_soft_bans,
+            extra_shield_terms=pack_shields,
+            rough_emotional_voice=use_rough,
+            ornate_pose_cool_terms=pack_pose_cool,
         )
 
         block_artifacts: list[RelayBlockArtifact] = []
@@ -932,6 +1006,11 @@ class CoTRelayWriter:
                     except Exception:
                         rehearsal_note = ""
 
+            cadence_ov = (
+                str(book_corpus_pack.get_brain_slice(blk.emotion_register) or "")
+                if book_corpus_pack is not None and hasattr(book_corpus_pack, "get_brain_slice")
+                else ""
+            )
             user_prompt, think_prefill, prose_seed = build_relay_block_prompt(
                 plan=plan,
                 block=blk,
@@ -944,6 +1023,9 @@ class CoTRelayWriter:
                 lorebook_note=lore_note,
                 rehearsal_note=rehearsal_note,
                 use_opening_seed=use_opening_seed,
+                cadence_override=cadence_ov,
+                rough_emotional_voice=use_rough,
+                emotional_note=emotional_note,
             )
             full_prompt = self._apply_template_prefix(user_prompt) + think_prefill + prose_seed
             # Token budget proportional to block target_words; generous headroom so Writing-DPO never feels cramped
@@ -1022,8 +1104,9 @@ class CoTRelayWriter:
                     block_index=idx,
                 )
             sec = round(time.monotonic() - t0, 1)
+            all_shield_check = tuple(dict.fromkeys(list(CONTAMINANT_SHIELD_TERMS) + list(pack_shields) + list(PROMPT_META_LEAK_TERMS)))
             leaks = tuple(
-                w for w in (CONTAMINANT_SHIELD_TERMS + PROMPT_META_LEAK_TERMS)
+                w for w in all_shield_check
                 if w in cleaned and w not in auto_protected
             )
             paras = [p for p in cleaned.split("\n\n") if p.strip()]
@@ -1066,6 +1149,7 @@ __all__ = [
     "PROMPT_META_LEAK_TERMS",
     "DEFAULT_CLICHE_SOFT_BANS",
     "ORNATE_NOIR_SOFT_BANS",
+    "ORNATE_POSE_SOFT_COOL_TERMS",
     "V5_WRITER_PROFILES",
     "RelayBlockArtifact",
     "RelayDraftResult",

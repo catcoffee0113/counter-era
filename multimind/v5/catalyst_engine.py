@@ -40,6 +40,7 @@ import urllib.request
 from .cot_writer import normalize_traditional_chars
 
 CATALYST_STRENGTHS = frozenset({"off", "subtle", "medium", "bold"})
+CATALYST_TONE_PROFILES = frozenset({"epic_emotional", "balanced", "anomaly_comedy"})
 
 # High-signal conceptual Wikipedia categories (avoids dull towns/athletes/disambiguation stubs)
 WIKI_CATALYST_CATEGORIES: tuple[str, ...] = (
@@ -64,10 +65,48 @@ _WIKI_STUB_NOISE_RE = re.compile(
 )
 
 UNIVERSAL_CLICHE_GUILLOTINE: tuple[str, ...] = (
-    "严禁拿“耳根发红/耳根泛红/脸红/呼吸一滞/刀尖抵住下巴/贴近耳廓吹气”这类廉价工业糖精交差",
+    "严禁拿“刀尖抵住下巴/呼吸一滞/贴近耳廓吹气/嘴角勾起三分弧度”这类廉价油腻AI套话交差",
     "严禁动不动把反转写成“记忆模糊/原来一切都是测试/神秘倒计时归零”",
-    "严禁把催化剂原型的现代外壳名词直接搬进正文，必须剥壳转译成当前世界观的本土材质与规则",
+    "严禁为了套用催化剂而凭空生造违背本书世界观的奇葩新道具、编号或学术黑话机制——催化剂的使命是激发人物困境、真实情感火花与剧情转折",
 )
+
+
+def infer_catalyst_tone(
+    *,
+    premise: str = "",
+    world_axioms: Sequence[str] = (),
+    cast_cards: Sequence[str] = (),
+    tags: Sequence[str] = (),
+    explicit_tone: str = "",
+) -> str:
+    """Infer book-appropriate catalyst routing tone ('epic_emotional' | 'balanced' | 'anomaly_comedy').
+
+    Prevents anomaly-facility comedy/bug-exploit catalysts (e.g., '找零强迫症', '匿名投诉箱',
+    Wikipedia optics trivia) from hijacking solemn survival / minimalist / deep-emotion novels!
+    """
+    exp = str(explicit_tone or "").strip().lower()
+    if exp in CATALYST_TONE_PROFILES:
+        return exp
+    blob = " ".join(
+        [str(premise or "")]
+        + [str(x) for x in world_axioms]
+        + [str(x) for x in cast_cards]
+        + [str(x) for x in tags]
+    )
+    anomaly_hits = sum(
+        1 for kw in ("收容所", "异常物", "异常收容", "脑叶", "无限流", "沙雕", "卡BUG", "坏女人", "系统面板")
+        if kw in blob
+    )
+    has_id_cast = any("编号" in str(c) for c in cast_cards)
+    if anomaly_hits >= 1 or has_id_cast:
+        return "anomaly_comedy"
+    epic_emo_hits = sum(
+        1 for kw in ("末日求生", "求生", "壮烈", "三体", "极简", "严禁凭空生造", "百合贴贴", "双向救赎", "双女主", "糙笔真情", "真情", "冰原", "巨兽", "亲情", "悬疑现实")
+        if kw in blob
+    )
+    if epic_emo_hits >= 2:
+        return "epic_emotional"
+    return "balanced"
 
 
 @dataclass(frozen=True)
@@ -290,6 +329,102 @@ LOCAL_CATALYST_BANK: tuple[CatalystCard, ...] = (
         "铺垫得极其吓人的隐藏存在或看守，真推开门却发现对方根本不想毁灭世界，只嫌这帮人半夜太吵吵到它睡觉，顺手把两方一起轰了出来。",
         "防危机疲劳的绝佳泄压反转，极具《脑叶》味。",
     ),
+
+    # --- 6) V5.8 Moral Dilemma & Human Grit Catalysts (Three-Body / Survival / Deep Drama!) ---
+    CatalystCard(
+        "md_01", "moral_dilemma", "救生艇名额与暗中让渡",
+        "活命配额、燃料或退路刚好差一人份，平时嗓门最大、骂得最狠的普通人却偷偷把自己那一栏划掉改成了孩子或同伴的名字，被发现时只拿一句“老子活够本了”顶回来。",
+        "直接落成极简、糙直、让人眼眶发酸的普通人壮烈抉择，严禁生造新道具或拔高口号。",
+    ),
+    CatalystCard(
+        "md_02", "moral_dilemma", "止痛的谎言还是冻骨的真相",
+        "隐瞒坏消息能让绝望的人群今晚安稳睡一觉，说穿真相会立刻引发恐慌骚动；可多瞒一个小时，大家就会错过最后一次一起拼命自救的窗口。",
+        "让两位主角站在“护住大家此刻体面”与“绝不再瞒报一次”的真实价值观碰撞上，引爆情感张力。",
+    ),
+    CatalystCard(
+        "md_03", "moral_dilemma", "活人比死规矩重一两",
+        "理性规矩要求立刻斩断拖累、弃车保帅才能保住大部队；可有人明知会被追责、明知可能一起赔命，还是咬着牙硬多撑了三分钟，只为把最后一个人拉回来。",
+        "写出渺小人类不肯向冰冷法则低头的血性与代价——救人不是毫无成本的爽文，而是疼到骨头里的坚持。",
+    ),
+    CatalystCard(
+        "md_04", "moral_dilemma", "绝境里的微小文明火种",
+        "连明天能不能活下来都没数时，一个不起眼的普通人却死命护着一件毫无实用价值的“废品”（一盒半截蜡笔、半首跑调歌、晒干的旧花瓣），反倒撑住了全队没彻底沦为野兽的最后一口气。",
+        "用极小的烟火细节反衬宏大死境，像三体里渺小却倔强的人类微光，绝不写成奇观道具。",
+    ),
+    CatalystCard(
+        "md_05", "moral_dilemma", "迟到三年的真实原委",
+        "主角一直耿耿于怀、恨了或怕了很久的某次旧事（当年那次舍弃、沉默或失约），在类似险境重演时才无意露出另一半被雪藏的真相——当年那个人根本不是冷血，只是没能撑到回来。",
+        "精准敲打角色旧伤，推动信任与关系不可逆跃迁，绝不用“记忆模糊”敷衍。",
+    ),
+    CatalystCard(
+        "md_06", "moral_dilemma", "最弱小者的无声托底",
+        "所有人都在争论大局、算计得失时，队伍里最不起眼的老人或小孩安静地递出自己攒了好久的最后一点温热或干粮，一句话没讲，却让两个剑拔弩张的大人当场红了眼。",
+        "用沉默朴素的动作收束冲突，直击人心，严禁说教。",
+    ),
+
+    # --- 7) V5.8 Intimate Emotional Bond & Warmth Catalysts (Raw, Tactile, Unmasked!) ---
+    CatalystCard(
+        "es_01", "emotional_spark", "死境里的直接体温共享",
+        "外界冷得刺骨或处境紧绷到极致，嘴硬的人干脆不讲废话，一把把对方冰凉发抖的手或整个人拽进自己大衣/怀里贴实，嘴上凶着“别抖了烦死了”，胸口滚烫的心跳却隔着衣料震得一清二楚。",
+        "痛痛快快写透体温、呼吸、手心粗茧与克制不住的心动与依赖，直白滚烫，严禁端着。",
+    ),
+    CatalystCard(
+        "es_02", "emotional_spark", "旧伤发作时的笨拙守候",
+        "平时死倔不肯喊疼、习惯自己扛死所有事的一方终于撑不住露出片刻发抖或脆弱，另一人手忙脚乱端热汤、替她搓手、按住她发颤的肩膀，笨手笨脚却寸步不离。",
+        "把“嘴硬破防”和“笨拙护短”落到具体触感与粗口关心上，拒绝精致文艺腔。",
+    ),
+    CatalystCard(
+        "es_03", "emotional_spark", "风雪困局里的静默交心",
+        "没有敌人追杀、没有警报打断、没有破道具可摆弄，两人被困在狭小避风处熬过漫长黑夜，从一句没头没脑的小时候蠢事聊开，不知不觉把藏在心底最深的那道疤交到了对方手心。",
+        "这是关系升级的黄金静场，严禁中途派警报或路人破门打断！",
+    ),
+    CatalystCard(
+        "es_04", "emotional_spark", "险些失去后的失控抱紧",
+        "生死一线刚熬过去、确认对方还喘着气的那一秒，平时最稳重讲理的人先红了眼眶，二话不说把人死死按进怀里骂得语无伦次：“你他妈再敢自己往上冲试试！”",
+        "用带哭腔的粗口和死不松手的拥抱写出真切的后怕与独占欲。",
+    ),
+    CatalystCard(
+        "es_05", "emotional_spark", "明目张胆的偏心护短",
+        "面对旁人的质疑、指责、排挤或冷眼，平日不爱惹事的一方毫不犹豫一步挡在她身前，连理都不讲直接把所有锅揽进怀里：“她是我罩着的人，有火冲我撒。”",
+        "爽感来自毫无保留的偏向与站队，让被护着的人心里彻底化开。",
+    ),
+    CatalystCard(
+        "es_06", "emotional_spark", "绝境守夜的傻气约定",
+        "前路茫茫、明天都未必能见着太阳，两人挤在一起守夜时却一本正经约好“等熬过这茬一定要一起去干件傻事”（吃顿滚烫火锅、看一次不结冰的春水），谁都没拆穿这份奢侈，笑完又死死握紧了手。",
+        "渺小却滚烫的双向奔赴，把末日寒意和两个人之间的暖意拉到极致反差。",
+    ),
+
+    # --- 8) V5.8 Grounded Natural / Physical Omen Catalysts (Zero Jargon, Zero Goofy Gadgets!) ---
+    CatalystCard(
+        "po_01", "physical_omen", "承压极限前的低沉闷雷",
+        "冰原厚冰或庞然大物承受压力逼近极限时，不会毫无征兆崩塌，而是先传出一声隔着鞋底传进骨头里的低沉颤鸣——听懂的人提前十秒拉响预警，替全队抢回一线生机。",
+        "纯用听觉、震感、冰裂纹等大白话感官写震撼奇观，严禁发明任何专业声学名词或仪器。",
+    ),
+    CatalystCard(
+        "po_02", "physical_omen", "极寒里的反常回暖假象",
+        "死冬冰原突然反常暖和了半小时，冻麻了的普通人欢呼春天来了，唯独老手脸色发白——极寒里的突然回暖往往是更凶暴风雪压境、或热源濒临衰竭前的回光返照。",
+        "用自然常识制造宏大命运压迫感与人群认知反差，零科幻黑话。",
+    ),
+    CatalystCard(
+        "po_03", "physical_omen", "庞然大物迁徙背后的本能伤痛",
+        "被人类当成“自然奇观”或“移动暖炉”的百米巨兽突然偏航、减速或低吼，并非恶意作怪，而是它正拖着不为人知的暗伤、用生物本能避开前方绝地或寻找喘息之地。",
+        "把人类求生与巨兽命运悄悄扣在一起，带出三体式的敬畏与悲悯，严禁写成机器故障或系统阀门。",
+    ),
+    CatalystCard(
+        "po_04", "physical_omen", "失温前的反常燥热（矛盾脱衣）",
+        "极寒里快被冻死的人大脑错乱，会突然觉得浑身发烫、迷糊着想扯开棉袄睡觉——最致命的险境不是疼，而是假装成“终于暖和了”的温柔陷阱，把人骂醒、贴紧拉回来比拼命干活还揪心。",
+        "直接引爆高浓度贴贴救人与后怕情感戏，纯生理常识，零玄乎设定。",
+    ),
+    CatalystCard(
+        "po_05", "physical_omen", "白化天里唯一一根绳子",
+        "风雪刮成天地一色的白化天，上下左右全没了影子，三米外什么仪器全成废铁，活人能抓住的只剩拴在腰间连接彼此的那根冻硬麻绳/钢索和前面人呼出的白气。",
+        "极简物理环境把“把命拴在对方腰上”的情感隐喻拉满，无需任何新道具。",
+    ),
+    CatalystCard(
+        "po_06", "physical_omen", "冷热边界上的肉身探路",
+        "待在温暖中心最容易让人麻木忘记外头多冷，真正护住全城不掉队的，永远是站在冷热交界最外圈、脸颊结满冰碴、靠肉身和一根温度计替身后几万人试探边界的傻子。",
+        "凸显普通测温员/抢修工的孤勇与壮烈，自然呼应主角身份。",
+    ),
 )
 
 
@@ -376,6 +511,7 @@ class CatalystEngine:
         *,
         allow_web: bool = True,
         default_strength: str = "subtle",
+        tone_profile: str = "balanced",
         seed: int | None = None,
     ) -> None:
         self.sidecar_dir = Path(sidecar_dir)
@@ -383,6 +519,7 @@ class CatalystEngine:
         self.sparks_path = self.sidecar_dir / "catalyst_sparks.json"
         self.allow_web = bool(allow_web)
         self.default_strength = default_strength if default_strength in CATALYST_STRENGTHS else "subtle"
+        self.tone_profile = tone_profile if tone_profile in CATALYST_TONE_PROFILES else "balanced"
         self._rng = random.Random(seed)
 
     def load_history(self) -> dict[str, Any]:
@@ -482,13 +619,24 @@ class CatalystEngine:
         chapter: int | None = None,
         volume_index: int | None = None,
         allow_web: bool | None = None,
+        tone_profile: str | None = None,
         record_usage: bool = True,
     ) -> list[CatalystCard]:
-        """Draw dosage-calibrated catalysts with strict deduplication and optional live web fetch."""
+        """Draw dosage-calibrated, tone-aware catalysts with strict deduplication.
+
+        - ``epic_emotional``: catalyzes moral dilemmas, grounded physical omens, and raw intimate
+          emotional sparks (ZERO anomaly-facility comedy tricks or random physics Wikipedia stubs!).
+        - ``balanced``: mixes moral/emotional depth with lived-in quirks and gentle twists.
+        - ``anomaly_comedy``: classic V5.4/V5.7 high-entropy rule-exploit + quirk + live-wiki mode.
+        """
         eff_strength = strength if strength in CATALYST_STRENGTHS else self.default_strength
         if eff_strength == "off":
             return []
+        eff_tone = tone_profile if tone_profile in CATALYST_TONE_PROFILES else self.tone_profile
         use_web = self.allow_web if allow_web is None else bool(allow_web)
+        if eff_tone == "epic_emotional":
+            # Protect minimalist/solemn survival & emotion books from random physics/optics wiki stubs
+            use_web = False
         hist = self.load_history()
         used_ids = set(hist.get("used_ids") or ())
         used_titles = set(hist.get("used_titles") or ())
@@ -500,57 +648,122 @@ class CatalystEngine:
         if user_card is not None:
             picked.append(user_card)
 
-        if eff_strength == "subtle":
-            # Subtle dosage (10-15%): only 1 micro-catalyst, preferring non-intrusive lived-in human quirks
-            # (every 3rd chapter optionally allows a subtle behavioral/cognitive web spark if no user spark)
-            if not picked:
-                want_web = use_web and (chapter is not None and chapter % 3 == 0)
-                if want_web:
-                    wc = fetch_live_web_catalyst(used_titles=used_titles, rng=self._rng)
-                    if wc is not None:
-                        picked.append(wc)
+        if eff_tone == "epic_emotional":
+            if eff_strength == "subtle":
                 if not picked:
-                    c = self._pick_from_bank(categories=("human_quirk",), used_ids=used_ids)
+                    if chapter is not None and chapter % 3 == 0:
+                        cats = ("moral_dilemma", "physical_omen")
+                    elif chapter is not None and chapter % 3 == 1:
+                        cats = ("emotional_spark",)
+                    else:
+                        cats = ("emotional_spark", "human_quirk")
+                    c = self._pick_from_bank(categories=cats, used_ids=used_ids)
                     if c is not None:
                         picked.append(c)
-
-        elif eff_strength == "medium":
-            # Medium dosage (25-30%): 1 refracted phenomenon/rule skeleton + 1 anti-cliché human quirk
-            if len(picked) < 1:
-                wc = fetch_live_web_catalyst(used_titles=used_titles, rng=self._rng) if use_web else None
-                if wc is not None:
-                    picked.append(wc)
-                else:
+            elif eff_strength == "medium":
+                if len(picked) < 1:
+                    c = self._pick_from_bank(categories=("moral_dilemma", "physical_omen"), used_ids=used_ids)
+                    if c is not None:
+                        picked.append(c)
+                es = self._pick_from_bank(
+                    categories=("emotional_spark",),
+                    used_ids=used_ids | {p.catalyst_id for p in picked},
+                )
+                if es is not None:
+                    picked.append(es)
+            elif eff_strength == "bold":
+                # Volume Genesis Council for epic_emotional: 1 Moral Dilemma + 1 Natural/Physical Omen + 1 Intimate Emotional Spark!
+                for cat_group in (("moral_dilemma",), ("physical_omen",), ("emotional_spark",)):
+                    if len(picked) >= 3:
+                        break
                     c = self._pick_from_bank(
-                        categories=("weird_phenomenon", "everyday_rule", "spatial_paradox", "narrative_twist"),
+                        categories=cat_group,
+                        used_ids=used_ids | {p.catalyst_id for p in picked},
+                    )
+                    if c is not None and c.catalyst_id not in {p.catalyst_id for p in picked}:
+                        picked.append(c)
+
+        elif eff_tone == "balanced":
+            if eff_strength == "subtle":
+                if not picked:
+                    cats = ("moral_dilemma", "physical_omen") if (chapter is not None and chapter % 3 == 0) else ("emotional_spark", "human_quirk")
+                    c = self._pick_from_bank(categories=cats, used_ids=used_ids)
+                    if c is not None:
+                        picked.append(c)
+            elif eff_strength == "medium":
+                if len(picked) < 1:
+                    c = self._pick_from_bank(
+                        categories=("moral_dilemma", "physical_omen", "narrative_twist", "weird_phenomenon"),
                         used_ids=used_ids,
                     )
                     if c is not None:
                         picked.append(c)
-            hq = self._pick_from_bank(categories=("human_quirk",), used_ids=used_ids)
-            if hq is not None:
-                picked.append(hq)
-
-        elif eff_strength == "bold":
-            # Bold dosage (Volume Genesis Council only): 2 refracted mechanisms (1 live web + 1 bank, or 2 bank offline) + 1 human quirk
-            if use_web:
-                wc = fetch_live_web_catalyst(used_titles=used_titles, rng=self._rng)
-                if wc is not None:
-                    picked.append(wc)
-            while len(picked) < 2:
-                c1 = self._pick_from_bank(
-                    categories=("spatial_paradox", "everyday_rule", "weird_phenomenon"),
+                es = self._pick_from_bank(
+                    categories=("emotional_spark", "human_quirk"),
                     used_ids=used_ids | {p.catalyst_id for p in picked},
                 )
-                if c1 is None or c1.catalyst_id in {p.catalyst_id for p in picked}:
-                    break
-                picked.append(c1)
-            hq = self._pick_from_bank(
-                categories=("human_quirk",),
-                used_ids=used_ids | {p.catalyst_id for p in picked},
-            )
-            if hq is not None:
-                picked.append(hq)
+                if es is not None:
+                    picked.append(es)
+            elif eff_strength == "bold":
+                for cat_group in (("moral_dilemma", "narrative_twist"), ("physical_omen", "weird_phenomenon"), ("emotional_spark", "human_quirk")):
+                    if len(picked) >= 3:
+                        break
+                    c = self._pick_from_bank(
+                        categories=cat_group,
+                        used_ids=used_ids | {p.catalyst_id for p in picked},
+                    )
+                    if c is not None and c.catalyst_id not in {p.catalyst_id for p in picked}:
+                        picked.append(c)
+
+        else:
+            # Classic anomaly_comedy mode (100% V5.4/V5.7 backward-compatible)
+            if eff_strength == "subtle":
+                if not picked:
+                    want_web = use_web and (chapter is not None and chapter % 3 == 0)
+                    if want_web:
+                        wc = fetch_live_web_catalyst(used_titles=used_titles, rng=self._rng)
+                        if wc is not None:
+                            picked.append(wc)
+                    if not picked:
+                        c = self._pick_from_bank(categories=("human_quirk",), used_ids=used_ids)
+                        if c is not None:
+                            picked.append(c)
+
+            elif eff_strength == "medium":
+                if len(picked) < 1:
+                    wc = fetch_live_web_catalyst(used_titles=used_titles, rng=self._rng) if use_web else None
+                    if wc is not None:
+                        picked.append(wc)
+                    else:
+                        c = self._pick_from_bank(
+                            categories=("weird_phenomenon", "everyday_rule", "spatial_paradox", "narrative_twist"),
+                            used_ids=used_ids,
+                        )
+                        if c is not None:
+                            picked.append(c)
+                hq = self._pick_from_bank(categories=("human_quirk",), used_ids=used_ids)
+                if hq is not None:
+                    picked.append(hq)
+
+            elif eff_strength == "bold":
+                if use_web:
+                    wc = fetch_live_web_catalyst(used_titles=used_titles, rng=self._rng)
+                    if wc is not None:
+                        picked.append(wc)
+                while len(picked) < 2:
+                    c1 = self._pick_from_bank(
+                        categories=("spatial_paradox", "everyday_rule", "weird_phenomenon"),
+                        used_ids=used_ids | {p.catalyst_id for p in picked},
+                    )
+                    if c1 is None or c1.catalyst_id in {p.catalyst_id for p in picked}:
+                        break
+                    picked.append(c1)
+                hq = self._pick_from_bank(
+                    categories=("human_quirk",),
+                    used_ids=used_ids | {p.catalyst_id for p in picked},
+                )
+                if hq is not None:
+                    picked.append(hq)
 
         if record_usage and picked:
             for c in picked:
@@ -592,12 +805,21 @@ class CatalystEngine:
             )
         else:
             header = (
-                "【跨界外部催化剂（卷级递归碰撞｜严格屈服于世界观硬公理！）】\n"
-                "· 折射铁律：把下面外部原型彻底剥壳，只取反直觉机制骨架，与前文已有角色、旧账和道具做化学反应，孵化出绝对意想不到的本卷独有玩法；绝不准把外部现代名词/百科名原样塞进剧情！"
+                "【多维度剧情/情感催化剂（卷级灵感碰撞｜严格屈服于世界观硬公理！）】\n"
+                "· 核心原则：催化剂用于激发**人物命运抉择、真实情感破防火花与自然/剧情张力**，绝不准为了套用催化剂而凭空生造奇葩新道具、编号或违背本书极简设定的黑话机制！"
             )
         lines = [header]
         for idx, c in enumerate(cards, 1):
-            src_tag = {"web_zh_wiki": "外网实时冷知识", "user_spark": "导演热投喂", "local_bank": "创意库原型"}.get(c.source, c.source)
+            src_tag = {
+                "web_zh_wiki": "外网实时冷知识",
+                "user_spark": "导演热投喂",
+                "local_bank": {
+                    "moral_dilemma": "人性抉择催化",
+                    "emotional_spark": "情感破防火花",
+                    "physical_omen": "自然奇观法则",
+                    "human_quirk": "活人烟火细节",
+                }.get(c.category, "创意库原型"),
+            }.get(c.source, c.source)
             lines.append(
                 f"{idx}. 「{c.title}」（{src_tag}）—— 核心骨架：{c.mechanism_skeleton}\n"
                 f"   ↳ 世界观折射要求：{c.refraction_hint}"
@@ -631,10 +853,12 @@ class CatalystEngine:
 
 __all__ = [
     "CATALYST_STRENGTHS",
+    "CATALYST_TONE_PROFILES",
     "WIKI_CATALYST_CATEGORIES",
     "UNIVERSAL_CLICHE_GUILLOTINE",
     "LOCAL_CATALYST_BANK",
     "CatalystCard",
+    "infer_catalyst_tone",
     "fetch_live_web_catalyst",
     "CatalystEngine",
 ]

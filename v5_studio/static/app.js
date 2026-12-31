@@ -1,4 +1,4 @@
-/* 逆世纪 // COUNTER-ERA FACILITY TERMINAL — COUNTER-ERA Corp × Agent-First Controller */
+/* 逆世纪 // COUNTER-ERA FACILITY TERMINAL — Lobotomy Corp × Agent-First Controller */
 (() => {
   const TAB_META = {
     home: { code: "CONTROL-00", title: "控制部 · 主控大厅" },
@@ -124,17 +124,12 @@
       .join("\n");
     const q = (snap.director_queue || []).map((x) => `${x.target_chapter ? "Ch" + x.target_chapter : "下章"}:${x.instruction}`);
 
-    const sp = (p) => {
-      const s = String(p || "").replace(/\\/g, "/");
-      const m = s.match(/(?:examples|workspaces|v5_books|experiments)\/.*$/);
-      return m ? `./${m[0]}` : s;
-    };
     return [
       `# 逆世纪 // COUNTER-ERA 终控台实时交接上下文`,
       `- 书名：《${snap.book_title || ""}》 (${snap.pov_mode || "first_person"})`,
-      `- 隔离工作区：${sp(snap.work_dir)}`,
+      `- 隔离工作区：${snap.work_dir || ""}`,
       `- 本地控制总线：${window.location.origin} (Manifest: ${window.location.origin}/api/agent/schema)`,
-      `- 命令行直控：python v5_studio/v5ctl.py <status|roll|stop|cmd|spark|audit|patch>`,
+      `- 命令行直控：python D:\\MyMidleAi\\v5_studio\\v5ctl.py <status|roll|stop|cmd|spark|audit|patch>`,
       `- GPU 实时状态：${gpu.alive ? `RUNNING PID ${gpu.pid} · Ch ${gpu.current_chapter} · ${gpu.substage}` : "IDLE 待命"}`,
       `- 进度指标：${st.chapter_count || 0}/${st.total_target_chapters || 360} 章 | 累计 ${st.total_pure_words || 0} 纯字 | 均对白 ${st.avg_dialogue_pct || 0}% | 均段 ${st.avg_para_len || 0} | 漏词 ${st.total_leaks || 0} | 套话 ${st.total_cliches || 0}`,
       `- 外部催化剂档位：${cfg.catalyst_strength || "subtle"}`,
@@ -144,21 +139,15 @@
     ].join("\n");
   }
 
-  function displayWorkDir(p) {
-    const s = String(p || "").replace(/\\/g, "/");
-    const m = s.match(/(?:examples|workspaces|v5_books|experiments)\/.*$/);
-    return m ? `./${m[0]}` : s;
-  }
-
   function buildAiTakeoverPrompt() {
     const snap = state.snap || {};
     return [
-      `你现在可以通过本地控制总线直接操作我的「逆世纪 // COUNTER-ERA V5 终控台」（书目《${snap.book_title || ""}》，工作区 ${displayWorkDir(snap.work_dir)}）：`,
-      `1. 查实时进度：python v5_studio/v5ctl.py status`,
-      `2. 下发导演指令/热注入（无需停机）：python v5_studio/v5ctl.py cmd "下一章..."`,
-      `3. 抽外部催化剂：python v5_studio/v5ctl.py spark --web  或  cmd "/catalyst subtle"`,
-      `4. 0ms 护栏审计：python v5_studio/v5ctl.py audit <章号>`,
-      `5. 精确微创改稿：python v5_studio/v5ctl.py patch <章号> --old "原句" --new "新句"`,
+      `你现在可以通过本地控制总线直接操作我的「逆世纪 // COUNTER-ERA V5 终控台」（书目《${snap.book_title || ""}》，工作区 ${snap.work_dir || ""}）：`,
+      `1. 查实时进度：python D:\\MyMidleAi\\v5_studio\\v5ctl.py status`,
+      `2. 下发导演指令/热注入（无需停机）：python D:\\MyMidleAi\\v5_studio\\v5ctl.py cmd "下一章..."`,
+      `3. 抽外部催化剂：python D:\\MyMidleAi\\v5_studio\\v5ctl.py spark --web  或  cmd "/catalyst subtle"`,
+      `4. 0ms 护栏审计：python D:\\MyMidleAi\\v5_studio\\v5ctl.py audit <章号>`,
+      `5. 精确微创改稿：python D:\\MyMidleAi\\v5_studio\\v5ctl.py patch <章号> --old "原句" --new "新句"`,
       `6. HTTP API 自描述清单：GET ${window.location.origin}/api/agent/schema`,
       `（注意严格遵守 V4 冻结区隔离原则，不要中断正在运行的连跑进程，除非我要求安全停止。）`,
     ].join("\n");
@@ -209,7 +198,7 @@
     document.body.dataset.agentChapter = String(gpu.alive ? gpu.current_chapter : st.chapter_count || 0);
     document.body.dataset.agentWords = String(st.total_pure_words || 0);
 
-    // DAY Counter (COUNTER-ERA Corp signature)
+    // DAY Counter (Lobotomy Corp signature)
     const dayNum = gpu.alive && gpu.current_chapter ? gpu.current_chapter : Math.max(1, Number(st.chapter_count || 0));
     if ($("topDayNum")) $("topDayNum").textContent = String(dayNum).padStart(2, "0");
 
@@ -249,7 +238,7 @@
     $("chapterCountBadge").textContent = `${st.chapter_count || 0} CH`;
     if ($("railChapterBadge")) $("railChapterBadge").textContent = String(st.chapter_count || 0);
     if ($("activeBookRibbon")) $("activeBookRibbon").textContent = `《${snap.book_title || ""}》`;
-    if ($("sbWorkDir")) $("sbWorkDir").textContent = displayWorkDir(snap.work_dir);
+    if ($("sbWorkDir")) $("sbWorkDir").textContent = snap.work_dir || "";
 
     $("povTag").textContent = snap.pov_mode === "first_person" ? "1ST POV · 我" : "3RD POV";
     $("statTotalWords").textContent = Number(st.total_pure_words || 0).toLocaleString();
@@ -338,7 +327,7 @@
       qVal.textContent = leaks === 0 ? "0 · SAFE" : `${leaks} · WARN`;
     }
 
-    // 4 COUNTER-ERA Work Types live highlight
+    // 4 Lobotomy Work Types live highlight
     const order = ["COUNCIL", "AUTHOR", "WRITER", "PATCHER"];
     const activeIdx = gpu.alive ? order.indexOf(gpu.substage) : -1;
     document.querySelectorAll("#homeMiniPipeline .wt-card").forEach((el) => {
@@ -413,6 +402,9 @@
       });
     }
 
+    // V5.8 Dual-Brain & Irreversible Emotional Arc Ledger Card
+    renderV58Deck(snap);
+
     // Compact Director Queue inside Catalyst Deck
     const q = snap.director_queue || [];
     const hq = $("homeQueueCompact");
@@ -425,7 +417,7 @@
       hq.classList.add("hidden");
     }
 
-    // Cast Spotlight with COUNTER-ERA Risk Class + E.G.O Props
+    // Cast Spotlight with Lobotomy Risk Class + E.G.O Props
     const cast = snap.cast || [];
     const hcg = $("homeCastGrid");
     if (cast.length === 0) {
@@ -486,7 +478,7 @@
               <span class="risk-tag ${isAct ? "aleph" : "he"}">${isAct ? "ACTIVE · 当前连载" : "CHAMBER"}</span>
             </div>
             <div class="shelf-title">${esc(b.label)}</div>
-            <div class="shelf-path" title="${esc(displayWorkDir(b.work_dir))}">${esc(displayWorkDir(b.work_dir))}</div>
+            <div class="shelf-path" title="${esc(b.work_dir)}">${esc(b.work_dir)}</div>
           </div>`;
       })
       .join("");
@@ -651,6 +643,78 @@
     tree.querySelectorAll("[data-ch]").forEach((el) => {
       el.addEventListener("click", () => selectChapter(Number(el.getAttribute("data-ch")), true));
     });
+  }
+
+  function renderV58Deck(snap) {
+    const v58 = snap.v58_status || {};
+    const pack = v58.pack || {};
+    const fstat = v58.forge_status || {};
+    const roughOn = Boolean(v58.rough_emotional_voice);
+
+    const badge = $("v58PackBadge");
+    if (badge) {
+      if (fstat.state === "forging") {
+        badge.textContent = "炼制中...";
+        badge.className = "risk-tag he";
+      } else if (pack.forged) {
+        badge.textContent = `已挂载 ${pack.cv_count || 0} 枚小脑`;
+        badge.className = "risk-tag zayin";
+      } else {
+        badge.textContent = "未炼制";
+        badge.className = "risk-tag teth";
+      }
+    }
+
+    const rBtn = $("btnV58ToggleRough");
+    if (rBtn) {
+      rBtn.textContent = roughOn ? "🔥 糙笔真情：开启" : "🧊 糙笔真情：关闭";
+      rBtn.className = `app-btn ${roughOn ? "emerald" : "ghost"} sm`;
+    }
+
+    const meta = $("v58BridgeMeta");
+    if (meta) {
+      meta.textContent = pack.forged
+        ? `源：${pack.source_label || pack.source_kind} ｜ 盾词 ${pack.shield_count || 0} ｜ 跨脑 OOS ${pack.bridge_oos_cosine || "--"}`
+        : "点击「一键炼制」自动铸造本书 4 枚小脑控制向量";
+    }
+
+    const toast = $("v58ForgeToast");
+    if (toast && fstat.message) {
+      toast.textContent = (fstat.state === "error" ? "⚠ " : "⚡ ") + fstat.message;
+      toast.classList.remove("hidden");
+    }
+
+    const bondsWrap = $("v58EmotionBonds");
+    if (bondsWrap) {
+      const bonds = Object.values((v58.emotional_ledger || {}).bonds || {});
+      const stageZh = {
+        guarded_friction: "防备拉扯",
+        cracked_armor: "防线松动",
+        unspoken_debt: "暗藏亏欠/互护",
+        unmasked_bond: "卸防交心(不可逆)",
+        ride_or_die: "生死绑定(不可逆)",
+      };
+      if (bonds.length === 0) {
+        bondsWrap.innerHTML = `<div class="mono-dim" style="font-size:12px;">尚无核心情感羁绊记录（配置人物卡后自动建账）。</div>`;
+      } else {
+        bondsWrap.innerHTML = bonds
+          .slice(0, 4)
+          .map((b) => {
+            const pct = Math.max(0, Math.min(100, Number(b.trust || 0)));
+            const lastMs = (b.milestones || []).slice(-1)[0] || b.unresolved_knot || "";
+            return `
+              <div class="v58-bond-item">
+                <div class="v58-bond-top">
+                  <span class="v58-bond-pair">${esc(b.char_a)} ↔ ${esc(b.char_b)}</span>
+                  <span class="pill ${pct >= 68 ? "green" : pct >= 40 ? "amber" : ""}">${esc(stageZh[b.stage] || b.stage)} · 信任 ${pct}%</span>
+                </div>
+                <div class="v58-bond-bar"><div class="v58-bond-fill" style="width:${pct}%"></div></div>
+                ${lastMs ? `<div class="v58-bond-note">${esc(lastMs)}</div>` : ""}
+              </div>`;
+          })
+          .join("");
+      }
+    }
   }
 
   /* ---------------- TAB 01: MISSION STREAM ---------------- */
@@ -860,15 +924,14 @@
         }
       } else {
         for (const df of diffs) {
-          const label = df.op === "replace" ? "Stage-4 局部微创替换" : df.op === "delete" ? "Stage-4 冗余清理" : "Stage-4 补全";
           html += `
             <div class="diff-card">
               <div class="diff-card-head">
-                <span>第 ${(df.raw_index ?? 0) + 1} 段 · ${esc(label)}</span>
-                <span class="pill green">✓ 已采纳</span>
+                <span>第 ${(df.final_index ?? df.raw_index ?? 0) + 1} 段 · 段落微创 (${esc(df.op || "replace")})</span>
+                <span class="pill green">✓ 已修订</span>
               </div>
-              ${df.before ? `<div class="diff-before">- ${esc(df.before)}</div>` : ""}
-              ${df.after ? `<div class="diff-after">+ ${esc(df.after)}</div>` : ""}
+              <div class="diff-before">- ${esc(df.before || "")}</div>
+              <div class="diff-after">+ ${esc(df.after || "")}</div>
             </div>`;
         }
       }
@@ -1022,11 +1085,11 @@
     if ($("patchChInput") && !$("patchChInput").value) $("patchChInput").value = String(latestCh);
     $("agentCliRecipes").textContent = [
       `# 1. CLI 直控（零鼠标、零截屏，AI 助手最稳接入方式）`,
-      `python v5_studio/v5ctl.py status`,
-      `python v5_studio/v5ctl.py spark --web`,
-      `python v5_studio/v5ctl.py cmd "/catalyst subtle"`,
-      `python v5_studio/v5ctl.py audit ${latestCh}`,
-      `python v5_studio/v5ctl.py patch ${latestCh} --old "原句" --new "修正句"`,
+      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py status`,
+      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py spark --web`,
+      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py cmd "/catalyst subtle"`,
+      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py audit ${latestCh}`,
+      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py patch ${latestCh} --old "原句" --new "修正句"`,
       ``,
       `# 2. 原生 HTTP + JSON 总线`,
       `GET  ${origin}/api/agent/schema`,
@@ -1072,7 +1135,7 @@
       world_axioms: [],
       pov_mode: "first_person",
       writer_profile: "writing_dpo",
-      channel_profile: "unconstrained_counter-era",
+      channel_profile: "unconstrained_lobotomy",
       catalyst_strength: "subtle",
     };
     if (!isNew) {
@@ -1096,11 +1159,18 @@
         </div>
         <div><label class="field-lbl">字数舒展档</label>
           <select id="mChannel" class="field-input">
-            <option value="unconstrained_counter-era" ${cfg.channel_profile === "unconstrained_counter-era" ? "selected" : ""}>脑叶自由舒展 (3.5k-4.6k)</option>
+            <option value="unconstrained_lobotomy" ${cfg.channel_profile === "unconstrained_lobotomy" ? "selected" : ""}>脑叶自由舒展 (3.5k-4.6k)</option>
             <option value="subscription_immersive" ${cfg.channel_profile === "subscription_immersive" ? "selected" : ""}>订阅沉浸档 (2.8k-3.8k)</option>
             <option value="fanqie_serial" ${cfg.channel_profile === "fanqie_serial" ? "selected" : ""}>番茄短快档 (2.3k-3.4k)</option>
           </select>
         </div>
+      </div>
+      <div><label class="field-lbl">题材与情感标签（逗号分隔，供 V5.8 开书炼炉铸造小脑向量）</label><input id="mTags" class="field-input" value="${esc((cfg.tags || []).join("，"))}" placeholder="如：硬核末日求生，百米发光巨兽，双女主百合贴贴，三体式人类壮烈" /></div>
+      <div style="display:flex;align-items:center;gap:14px;padding:4px 0;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;">
+          <input id="mRoughVoice" type="checkbox" ${cfg.rough_emotional_voice !== false ? "checked" : ""} />
+          <span>🔥 开启 V5.8「糙笔真情模式」（温和压低 AI 摆拍微动作，放开情绪与活人口语）</span>
+        </label>
       </div>
       <div><label class="field-lbl">核心卖点与世界观</label><textarea id="mPremise" class="field-area">${esc(cfg.premise || "")}</textarea></div>
       <div><label class="field-lbl">人物收容卡（每行一位，标明编号、女性/男性与 E.G.O 专属道具）</label><textarea id="mCast" class="field-area" style="min-height:120px;">${esc((cfg.cast_cards || []).join("\n"))}</textarea></div>
@@ -1116,6 +1186,8 @@
       writer_profile: $("mWriter").value,
       channel_profile: $("mChannel").value,
       premise: $("mPremise").value.trim(),
+      tags: ($("mTags")?.value || "").split(/[，,、]/).map((s) => s.trim()).filter(Boolean),
+      rough_emotional_voice: Boolean($("mRoughVoice")?.checked),
       cast_cards: $("mCast").value.split("\n").map((s) => s.trim()).filter(Boolean),
       world_axioms: $("mAxioms").value.split("\n").map((s) => s.trim()).filter(Boolean),
       actor: "human",
@@ -1328,6 +1400,37 @@
       state.userOverrodeHud = true;
       state.hudOpen = true;
       syncPanelVisibility();
+    });
+
+    // V5.8 Dual-Brain Controls
+    $("btnV58ToggleRough")?.addEventListener("click", async () => {
+      const cur = Boolean(state.snap?.v58_status?.rough_emotional_voice);
+      const res = await api("/api/config", {
+        method: "POST",
+        body: JSON.stringify({ rough_emotional_voice: !cur, actor: "human" }),
+      });
+      if (res.ok) {
+        showFeedback(!cur ? "🔥 已开启 V5.8 糙笔真情模式（连跑自动压低 AI 白手套摆拍）" : "已关闭糙笔真情模式");
+        const st = await api("/api/state");
+        applySnapshot(st);
+      }
+    });
+    $("btnV58ForgeTags")?.addEventListener("click", async () => {
+      const btn = $("btnV58ForgeTags");
+      btn.disabled = true;
+      btn.textContent = "⏳ 正在炼制双脑包...";
+      try {
+        const res = await api("/api/v58/forge", {
+          method: "POST",
+          body: JSON.stringify({ mode: "tags", rough_voice: true, actor: "human" }),
+        });
+        showFeedback(res.message || (res.ok ? "已启动双脑炼炉" : res.error), !res.ok);
+        const st = await api("/api/state");
+        applySnapshot(st);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "⚡ 一键炼制双脑小脑包";
+      }
     });
 
     // External Catalyst Widget

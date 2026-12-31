@@ -1,10 +1,10 @@
-"""V5 Dramatic AuthorMind & Fanqie/dual-layer Dual-Layer Chapter Planning.
+"""V5 Dramatic AuthorMind & Fanqie/Lobotomy Dual-Layer Chapter Planning.
 
 Replaces V4's rigid 5-beat engineering-ticket schema (which forced WriterMind to
 rush outlines and stripped ``ending_question``) with a commercial, human-textured
 Syuzhet planner built for 2-3 short-range relay scene blocks (700-900 chars each):
 
-- Surface play vs. Undercurrent slip (双层活人双层结构: light lived-in human
+- Surface play vs. Undercurrent slip (《脑叶》双层结构: light lived-in human
   friction on top, half-revealed world mystery underneath).
 - Human texture slots (petty subtext, 2-3 lived-in micro-detours, dialogue
   asymmetry) so WriterMind never loops on a static binary dilemma.
@@ -64,6 +64,10 @@ EMOTION_REGISTERS = frozenset({
     "absurd_interrupt",
     "undercurrent_chill",
     "warm_contrast",
+    "crisis_action",
+    "unmasked_warmth",
+    "quiet_heartbreak",
+    "possessive_vulnerability",
 })
 
 POV_MODES = frozenset({
@@ -137,6 +141,15 @@ def normalize_chinese_quotes(text: str) -> str:
     s = re.sub(r'"([^"\n]*[\u4e00-\u9fff][^"\n]*)"', r"“\1”", s)
     # 2) Replace paired ASCII single quotes used for Chinese dialogue/quotes
     s = re.sub(r"'([^'\n]*[\u4e00-\u9fff][^'\n]*)'", r"“\1”", s)
+    # 2b) Convert light-novel corner quotes 「...」 ONLY when used as spoken dialogue (punctuated or >=10 chars),
+    # preserving short prop/concept brackets like 「红批删改刃」 intact.
+    def _corner_repl(m: re.Match[str]) -> str:
+        inner = m.group(1)
+        if re.search(r"[，。！？…]", inner) or len(inner) >= 10:
+            return f"“{inner}”"
+        return m.group(0)
+
+    s = re.sub(r"「([^」\n]*[\u4e00-\u9fff][^」\n]*)」", _corner_repl, s)
     # 3) Convert top-level curly single quotes ‘...’ used as speech (NOT nested inside “...”)
     # Walk line-by-line tracking double-quote depth so nested terms inside dialogue stay ‘...’.
     out_lines: list[str] = []
@@ -810,11 +823,11 @@ class ReaderPayoffLedger:
         )
 
     def next_chapter_directives(self, next_chapter: int) -> list[str]:
-        """Generate crisp Fanqie + dual-layer pacing constraints for the upcoming chapter."""
+        """Generate crisp Fanqie + Lobotomy pacing constraints for the upcoming chapter."""
         notes: list[str] = []
         if next_chapter == 1:
             notes.append(
-                "【第 1 章零前提入场法则（参照双层活人开篇，彻底杜绝“像从书的半截开写”！）】"
+                "【第 1 章零前提入场法则（零前提冷开场，彻底杜绝“像从书的半截开写”！）】"
                 "第 1 拍（约 850-1000 字）只允许主角独自醒来/入场：从身体体感、束缚与眼前环境写起，回忆刚刚发生的入局契机，"
                 "自然冒出和读者完全同步的疑问与心虚吐槽——严禁在第 1 拍提前提没出场的其他人名/编号，严禁一开局就吵读者从未看过的旧账或内部梗！"
                 "直到第 2 拍才让唯一一位核心对手推门入场（全章在场活跃人物严格限 2 人），第 3-4 拍再现场演清 1-2 个道具/规则的物理后果并打出一次爽利反咬。"
@@ -988,7 +1001,7 @@ def build_dramatic_author_prompt(
     if macro_directive is not None:
         directives = list(getattr(macro_directive, "prompt_directives", ()) or ()) + list(directives)
     user_lines = [
-        f"你是资深番茄爆款网文主编兼双层活人活人节奏编剧。请为《{book_title}》第 {chapter} 章输出一份【V5 活人戏剧章纲 JSON】。",
+        f"你是资深番茄爆款网文主编兼活人节奏编剧。请为《{book_title}》第 {chapter} 章输出一份【V5 活人戏剧章纲 JSON】。",
         f"\n【作品核心卖点】\n{premise.strip()}",
         "\n【本场可用人物卡片】\n" + "\n".join(f"- {c}" for c in cast_cards),
         "\n【世界硬公理（不可违背）】\n" + "\n".join(f"- {a}" for a in world_axioms[:8]),
@@ -1047,7 +1060,7 @@ def build_dramatic_author_prompt(
     user_lines.append(f"""
 【核心排纲纪律（必须严格遵守）】
 {block_cast_rule}
-2. 采用双层活人双层结构：
+2. 采用《脑叶》双层结构：
    - `surface_play`（表层主戏）：写轻松好读、带活人毛边与嘴硬反差的对峙摩擦/利益扯皮/情感拉扯；
    - `undercurrent_slip`（里层暗线）：只在对话或走神里**顺嘴漏出半截**世界异变/历史旧账/隐藏权限真相，且**每块漏出的信息必须递进不重复**。
 3. 每个块必须写清 `fact_nails`（3–5 条极简大白话事实钉子，明确写死谁在场、谁离场、谁压制谁、关键物件状态），**`opening_300_hook` 和 `opening_seed` 也必须 100% 遵守角色立场与分工，绝不能写反**！

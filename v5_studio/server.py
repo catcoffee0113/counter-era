@@ -1,7 +1,7 @@
-"""COUNTER-ERA V5.7 Desktop Studio — Local Flask + SSE Agent-First Control Plane Server.
+"""Zhijie Lobotomy V5 Terminal — Local Flask + SSE Agent-First Control Plane Server.
 
 Exposes:
-- Human UI at `/` (COUNTER-ERA Narrative Facility Terminal aesthetic + Antigravity live stream)
+- Human UI at `/` (Lobotomy Corp Facility Terminal aesthetic + Antigravity live stream)
 - Self-describing AI assistant manifest at `GET /api/agent/schema`
 - Complete deterministic JSON REST API for AI assistants & `v5ctl.py`:
   * GET  /api/state                 — full atomic book + GPU + runner + metrics snapshot
@@ -42,6 +42,8 @@ if str(ROOT) not in sys.path:
 
 from multimind.v5.concept_glossary import ConceptEntry, ConceptGlossary
 from multimind.v5.lorebook_rehearsal import DynamicLorebook, LoreEntry
+from multimind.v5.emotional_arc_ledger import EmotionalArcLedger, RelationshipBond, make_pair_key
+from multimind.v5.book_corpus_forger import BookCorpusPack
 from multimind.v5.dramatic_plan import (
     extract_gender_map,
     extract_id_map,
@@ -74,7 +76,7 @@ def _default_work_dir() -> Path:
     raw_saved = str(saved.get("work_dir") or "").strip()
     if raw_saved:
         sp = Path(raw_saved)
-        if sp.is_dir() and any(k in sp.parts for k in ("workspaces", "examples", "v5_books", "experiments")):
+        if sp.is_dir() and ("v5_books" in sp.parts or "experiments" in sp.parts):
             return sp.resolve()
     # 2) Otherwise pick top discovered standalone V5 book (highest chapter count in storage/zhijie/v5_books/)
     ws = discover_v5_workspaces()
@@ -124,7 +126,8 @@ def _build_book_snapshot(work_dir: Path) -> dict[str, Any]:
 
     for ch_num, ch_dir, summary in chapters_raw:
         fm = dict(summary.get("final_metrics") or {})
-        pw = int(fm.get("pure_words") or 0)
+        tel = dict(summary.get("telemetry") or {})
+        pw = int(fm.get("pure_words") or tel.get("chars") or 0)
         if pw == 0 and (ch_dir / "draft_final.txt").is_file():
             txt = (ch_dir / "draft_final.txt").read_text(encoding="utf-8")
             pw = len(re.findall(r"[\u4e00-\u9fffA-Za-z0-9]", txt))
@@ -134,24 +137,30 @@ def _build_book_snapshot(work_dir: Path) -> dict[str, Any]:
         total_patches += pa
         total_cliches += int(fm.get("essay_cliche_count") or 0)
         total_not_but += int(fm.get("cross_not_but_count") or 0)
-        total_leaks += len(summary.get("anchor_leaks") or ())
-        if fm.get("dialogue_pct") is not None:
-            dial_vals.append(float(fm["dialogue_pct"]))
-        if fm.get("avg_para") is not None:
-            para_vals.append(float(fm["avg_para"]))
+        total_leaks += len(summary.get("anchor_leaks") or ()) + int(tel.get("leaks") or 0)
+        avg_p = fm.get("avg_para") if fm.get("avg_para") is not None else tel.get("avg_para")
+        dial_p = fm.get("dialogue_pct")
+        if dial_p is None and (ch_dir / "draft_final.txt").is_file():
+            txt_d = (ch_dir / "draft_final.txt").read_text(encoding="utf-8")
+            q_chars = sum(len(s) for s in re.findall(r"“[^”\n]+”", txt_d))
+            dial_p = round(q_chars / max(len(re.sub(r"\s+", "", txt_d)), 1) * 100.0, 1)
+        if dial_p is not None:
+            dial_vals.append(float(dial_p))
+        if avg_p is not None:
+            para_vals.append(float(avg_p))
         chapters.append({
             "chapter": ch_num,
             "title": str(summary.get("title") or f"第{ch_num}章"),
             "volume_id": str(summary.get("volume_id") or ""),
             "pure_words": pw,
-            "avg_para": fm.get("avg_para"),
-            "dialogue_pct": fm.get("dialogue_pct"),
+            "avg_para": avg_p,
+            "dialogue_pct": dial_p,
             "em_dash": fm.get("em_dash_count", 0),
             "cliche": fm.get("essay_cliche_count", 0),
             "not_but": fm.get("cross_not_but_count", 0),
             "patches_applied": pa,
             "patches_rejected": pr,
-            "total_sec": summary.get("total_sec"),
+            "total_sec": summary.get("total_sec") or summary.get("sec"),
         })
 
     # Load all volume beat sheets summary
@@ -185,6 +194,46 @@ def _build_book_snapshot(work_dir: Path) -> dict[str, Any]:
     lore_obj = DynamicLorebook.load(work_dir / "v5_sidecar" / "lorebook.json")
     reh_dir = work_dir / "v5_sidecar" / "rehearsals"
     reh_count = sum(1 for _ in reh_dir.glob("*.json")) if reh_dir.is_dir() else 0
+
+    # V5.8 Dual-Brain Corpus Pack + Irreversible Emotional Arc Ledger telemetry
+    pack_path = work_dir / "book_corpus_pack.json"
+    v58_pack_info: dict[str, Any] = {"forged": False, "cv_count": 0}
+    if pack_path.is_file():
+        try:
+            pk = BookCorpusPack.load(pack_path)
+            cv_cnt = sum(1 for m in pk.modes.values() if pk.get_control_vector_path(m.mode_id) is not None)
+            v58_pack_info = {
+                "forged": True,
+                "source_kind": pk.source_kind,
+                "source_label": pk.source_label,
+                "rough_voice_enabled": pk.rough_voice_enabled,
+                "shield_count": len(pk.shield_terms),
+                "modes": list(pk.modes.keys()),
+                "cv_count": cv_cnt,
+                "cv_scale": pk.cv_scale,
+                "bridge_oos_cosine": pk.bridge_oos_cosine,
+            }
+        except Exception:
+            pass
+    emo_path = (
+        work_dir / "emotional_arc_ledger.json"
+        if (work_dir / "emotional_arc_ledger.json").is_file()
+        else work_dir / "v5_sidecar" / "emotional_arc_ledger.json"
+    )
+    emo_ledger = EmotionalArcLedger.load(emo_path) if emo_path.is_file() else EmotionalArcLedger()
+    if not emo_ledger.bonds and cards:
+        emo_ledger.ensure_seeded_from_cast(
+            protagonist=str(cfg.get("protagonist_name") or infer_protagonist_name(cards)),
+            cast_cards=cards,
+        )
+    forge_status = read_json_safe(work_dir / "v5_sidecar" / "v58_forge_status.json")
+    v58_status = {
+        "rough_emotional_voice": bool(cfg.get("rough_emotional_voice", v58_pack_info.get("forged", True))),
+        "enable_cerebellar_cv": bool(cfg.get("enable_cerebellar_cv", True)),
+        "pack": v58_pack_info,
+        "forge_status": forge_status,
+        "emotional_ledger": emo_ledger.to_dict(),
+    }
     return {
         "server_time": now_iso(),
         "work_dir": str(work_dir),
@@ -203,6 +252,7 @@ def _build_book_snapshot(work_dir: Path) -> dict[str, Any]:
             "lore_retired": sum(1 for e in lore_obj.entries if e.status == "retired"),
             "rehearsal_count": reh_count,
         },
+        "v58_status": v58_status,
         "stats": {
             "chapter_count": len(chapters),
             "total_pure_words": total_pure,
@@ -251,12 +301,15 @@ def create_app(initial_work_dir: Path | None = None) -> Flask:
         """Self-describing manifest so any AI assistant instantly knows every control endpoint."""
         wd = get_wd()
         return jsonify({
-            "service": "COUNTER-ERA V5.7 Desktop Studio",
-            "version": "5.6.0",
+            "service": "Zhijie Lobotomy V5.8 Dual-Brain Terminal",
+            "version": "5.8.0",
             "active_work_dir": str(wd),
             "cli_tool": str(ROOT / "v5_studio" / "v5ctl.py"),
             "endpoints": {
-                "GET /api/state": "Atomic snapshot of active book, GPU substage, chapters, stats, cast, queue, and events.",
+                "GET /api/state": "Atomic snapshot of active book, GPU substage, chapters, stats, cast, queue, v58 dual-brain & emotional ledger.",
+                "GET /api/v58/status": "V5.8 BookCorpusPack, cerebellar GGUF status, and EmotionalArcLedger bonds/milestones.",
+                "POST /api/v58/forge": "Body: {mode?:'tags'|'sample', sample_path?, rough_voice?:true}. Forge BookCorpusPack + Golden-Ratio Cerebellar GGUFs.",
+                "POST /api/v58/emotion/bond": "Body: {char_a, char_b, trust?, tension?, unresolved_knot?, milestone?}. Update/seed irreversible relationship bond.",
                 "GET /api/books": "List all isolated V5 books.",
                 "POST /api/books/select": "Body: {work_dir}. Switch active V5 book.",
                 "POST /api/books/new": "Body: {book_title, premise, cast_cards[], world_axioms[], pov_mode}. Create isolated V5 book.",
@@ -264,15 +317,15 @@ def create_app(initial_work_dir: Path | None = None) -> Flask:
                 "POST /api/chapters/<n>/save": "Body: {content, actor?}. Save full edited draft_final with automatic backup.",
                 "POST /api/chapters/<n>/patch": "Body: {old_text, new_text, actor?}. Surgical exact-substring replacement in draft_final.",
                 "GET /api/chapters/<n>/audit": "Fast 0ms deterministic guardrail + honorific + metric audit.",
-                "GET /api/council": "Full Breakout Genesis Council transcripts (incl. V5.7 Chemistry Audition), mini-arcs, and chapter seeds.",
+                "GET /api/council": "Full Breakout Genesis Council transcripts (incl. V5.6 Chemistry Audition), mini-arcs, and chapter seeds.",
                 "GET /api/roadmap": "Full 10-volume elastic book roadmap & foreshadow ledger.",
                 "GET /api/config": "Full v5_book_config.json + parsed cast table.",
                 "POST /api/config": "Update cast_cards, premise, world_axioms, pov_mode, writer_profile.",
                 "GET /api/glossary": "V5.2 ConceptGlossary (explained green vs ungrounded red proper nouns).",
                 "POST /api/glossary": "Body: {entries:[{term, plain_meaning, category, explained_in_chapter?}]}. Upsert concept glossary.",
-                "GET /api/lorebook": "V5.7 Dynamic Lorebook (keyword-triggered active/retired cast, props, hidden_agenda & speech_quirk).",
+                "GET /api/lorebook": "V5.6 Dynamic Lorebook (keyword-triggered active/retired cast, props, hidden_agenda & speech_quirk).",
                 "POST /api/lorebook": "Body: {entries:[...], retire?:[title_or_id]}. Upsert entries or retire decommissioned props.",
-                "GET /api/rehearsals": "V5.7 Asymmetric-Information Dual-Actor Blind Rehearsal transcripts.",
+                "GET /api/rehearsals": "V5.6 Asymmetric-Information Dual-Actor Blind Rehearsal transcripts.",
                 "POST /api/director/command": "Body: {command, actor?}. Unified command bus (/roll N, /stop, /seed ..., /clear-seed, /audit N, /council V, /export, /status, or natural Chinese).",
                 "GET /api/export/download": "Export & download full book UTF-8 .txt.",
                 "GET /api/stream": "Real-time Server-Sent Events stream of live state snapshots.",
@@ -328,6 +381,9 @@ def create_app(initial_work_dir: Path | None = None) -> Flask:
             "writer_profile": str(body.get("writer_profile") or "writing_dpo"),
             "pov_mode": str(body.get("pov_mode") or "first_person"),
             "protagonist_name": str(body.get("protagonist_name") or infer_protagonist_name(cards)),
+            "tags": [str(x).strip() for x in (body.get("tags") or ()) if str(x).strip()],
+            "rough_emotional_voice": bool(body.get("rough_emotional_voice", True)),
+            "enable_cerebellar_cv": bool(body.get("enable_cerebellar_cv", True)),
             "volume_count": int(body.get("volume_count") or 10),
             "target_total_words": int(body.get("target_total_words") or 1_200_000),
         }
@@ -450,7 +506,7 @@ def create_app(initial_work_dir: Path | None = None) -> Flask:
             return jsonify({"config": cfg, "cast": _parse_cast_cards(list(cfg.get("cast_cards") or ()))})
         body = request.get_json(silent=True) or {}
         cfg = read_json_safe(cfg_path)
-        for k in ("book_title", "premise", "cast_cards", "world_axioms", "pov_mode", "protagonist_name", "writer_profile", "channel_profile", "volume_count", "target_total_words"):
+        for k in ("book_title", "premise", "cast_cards", "world_axioms", "pov_mode", "protagonist_name", "writer_profile", "channel_profile", "volume_count", "target_total_words", "tags", "rough_emotional_voice", "enable_cerebellar_cv"):
             if k in body:
                 cfg[k] = body[k]
         if "cast_cards" in body and not body.get("protagonist_name"):
@@ -530,6 +586,106 @@ def create_app(initial_work_dir: Path | None = None) -> Flask:
                     rows.append(d)
         return jsonify({"ok": True, "rehearsals": rows})
 
+    @app.route("/api/v58/status", methods=["GET"])
+    def api_v58_status() -> Any:
+        snap = _build_book_snapshot(get_wd())
+        return jsonify({"ok": True, "v58_status": snap.get("v58_status") or {}})
+
+    @app.route("/api/v58/emotion/bond", methods=["POST"])
+    def api_v58_emotion_bond() -> Any:
+        wd = get_wd()
+        body = request.get_json(silent=True) or {}
+        ca = str(body.get("char_a") or "").strip()
+        cb = str(body.get("char_b") or "").strip()
+        if not ca or not cb:
+            return jsonify({"ok": False, "error": "char_a_and_char_b_required"}), 400
+        emo_path = (
+            wd / "emotional_arc_ledger.json"
+            if (wd / "emotional_arc_ledger.json").is_file()
+            else wd / "v5_sidecar" / "emotional_arc_ledger.json"
+        )
+        ledger = EmotionalArcLedger.load(emo_path)
+        bond = ledger.get_bond(ca, cb)
+        if bond is None:
+            bond = RelationshipBond(pair_key=make_pair_key(ca, cb), char_a=ca, char_b=cb)
+        if "trust" in body:
+            bond.trust = max(0, min(100, int(body["trust"])))
+            bond.advance_stage()
+        if "tension" in body:
+            bond.tension = max(0, min(100, int(body["tension"])))
+        if "unresolved_knot" in body:
+            bond.unresolved_knot = str(body["unresolved_knot"]).strip()
+        if str(body.get("milestone") or "").strip():
+            bond.record_breakthrough(
+                chapter=int(body.get("chapter") or 0),
+                summary=str(body["milestone"]).strip(),
+                trust_delta=int(body.get("trust_delta") or 0),
+                tension_delta=0,
+            )
+        ledger.upsert_bond(bond)
+        ledger.save(emo_path)
+        append_jsonl(wd / "v5_sidecar" / "director_log.jsonl", {
+            "actor": str(body.get("actor") or "human"),
+            "action": "v58_update_bond",
+            "pair": f"{ca}↔{cb}",
+            "trust": bond.trust,
+            "stage": bond.stage,
+        })
+        return jsonify({"ok": True, "bond": bond.to_dict(), "emotional_ledger": ledger.to_dict()})
+
+    @app.route("/api/v58/forge", methods=["POST"])
+    def api_v58_forge() -> Any:
+        """Kick off background Book-Init LLM Forge + Golden-Ratio Cerebellar GGUF Minting for active book."""
+        import subprocess
+        wd = get_wd()
+        body = request.get_json(silent=True) or {}
+        mode = str(body.get("mode") or "tags").strip().lower()
+        sample_path = str(body.get("sample_path") or "").strip()
+        rough_voice = bool(body.get("rough_voice", True))
+        status_p = wd / "v5_sidecar" / "v58_forge_status.json"
+        runner = read_json_safe(wd / "v5_sidecar" / "auto_runner_status.json")
+        gpu = detect_live_gpu_substage(wd, runner)
+        if gpu.get("alive"):
+            return jsonify({"ok": False, "error": "gpu_busy_with_runner", "message": "GPU 正被连跑占用，请先安全停止后再炼制双脑包！"}), 409
+
+        atomic_write_json(status_p, {"state": "forging", "mode": mode, "started_at": now_iso(), "message": "Author 9B 正在炼制双脑语料包与小脑控制向量..."})
+        forge_script = (
+            "import json, sys, traceback; from pathlib import Path; "
+            f"sys.path.insert(0, {str(ROOT)!r}); "
+            "from multimind.v5 import BookCorpusForger, launch_local_llama; "
+            "from multimind.v5.pipeline import DEFAULT_AUTHOR_MODEL; "
+            f"wd = Path({str(wd)!r}); status_p = wd / 'v5_sidecar' / 'v58_forge_status.json'; "
+            "cfg = json.loads((wd / 'v5_book_config.json').read_text(encoding='utf-8-sig')); "
+            "forger = BookCorpusForger(); "
+            "try:\n"
+            "  with launch_local_llama(DEFAULT_AUTHOR_MODEL, log_dir=wd/'logs', tag='v58_forge') as cli:\n"
+            f"    if {mode!r} == 'sample' and {sample_path!r} and Path({sample_path!r}).is_file():\n"
+            f"      pk = forger.forge_from_sample(cli, sample_path=Path({sample_path!r}), book_title=cfg.get('book_title', wd.name), cast_cards=cfg.get('cast_cards', []), pov_mode=cfg.get('pov_mode','first_person'), rough_voice_enabled={rough_voice!r})\n"
+            "    else:\n"
+            "      tags = cfg.get('tags') or [cfg.get('channel_profile','硬核网文'), '糙笔真情', '强情感拉扯']\n"
+            f"      pk = forger.forge_from_tags(cli, book_title=cfg.get('book_title', wd.name), tags=tags, premise=cfg.get('premise',''), cast_cards=cfg.get('cast_cards', []), pov_mode=cfg.get('pov_mode','first_person'), rough_voice_enabled={rough_voice!r})\n"
+            "  pk = forger.mint_cerebellar_pack(pk, out_dir=wd/'cerebellar_pack', scale=1.8, layer_range=(22,30), w_deai=0.55, w_static=0.25, w_scene=0.20)\n"
+            "  pk.save(wd / 'book_corpus_pack.json')\n"
+            "  status_p.write_text(json.dumps({'state':'ready','message':f'炼炉完成！已铸造 {len(pk.modes)} 枚小脑向量 (OOS cos={pk.bridge_oos_cosine})','forged_sec':pk.forged_sec}, ensure_ascii=False, indent=2), encoding='utf-8')\n"
+            "except Exception as exc:\n"
+            "  status_p.write_text(json.dumps({'state':'error','message':str(exc),'trace':traceback.format_exc()[-800:]}, ensure_ascii=False, indent=2), encoding='utf-8')\n"
+        )
+        log_dir = wd / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        out_f = (log_dir / "v58_forge_bg.log").open("w", encoding="utf-8")
+        flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        proc = subprocess.Popen(
+            [sys.executable, "-B", "-X", "utf8", "-c", forge_script],
+            cwd=str(ROOT), stdout=out_f, stderr=subprocess.STDOUT, creationflags=flags,
+        )
+        append_jsonl(wd / "v5_sidecar" / "director_log.jsonl", {
+            "actor": str(body.get("actor") or "human"),
+            "action": "v58_start_forge",
+            "mode": mode,
+            "pid": proc.pid,
+        })
+        return jsonify({"ok": True, "pid": proc.pid, "message": "已启动 V5.8 双脑开书炼炉（约 30 秒自动铸造 4 枚小脑控制向量 + 粉红盾词表）"})
+
     @app.route("/api/director/command", methods=["POST"])
     def api_director_command() -> Any:
         body = request.get_json(silent=True) or {}
@@ -587,14 +743,14 @@ def create_app(initial_work_dir: Path | None = None) -> Flask:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="COUNTER-ERA V5.7 Desktop Studio Server")
+    parser = argparse.ArgumentParser(description="Zhijie Lobotomy V5 Terminal Server")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=5055)
     parser.add_argument("--work-dir", default="")
     args = parser.parse_args()
     wd = Path(args.work_dir) if args.work_dir else None
     app = create_app(wd)
-    print(f"COUNTER-ERA // V5.7 STUDIO listening on http://{args.host}:{args.port}", flush=True)
+    print(f"ZHIJIE // LOBOTOMY V5 TERMINAL listening on http://{args.host}:{args.port}", flush=True)
     app.run(host=args.host, port=args.port, threaded=True, use_reloader=False)
 
 

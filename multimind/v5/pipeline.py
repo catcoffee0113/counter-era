@@ -134,8 +134,18 @@ def launch_local_llama(
     ctx: int = 8192,
     llama_exe: Path = DEFAULT_LLAMA_EXE,
     cuda_lib: Path = DEFAULT_CUDA_LIB,
+    control_vector_path: Path | None = None,
+    control_vector_scale: float = 1.8,
+    control_vector_layers: tuple[int, int] = (22, 30),
+    parallel: int = 1,
+    embedding: bool = False,
 ):
-    """Spawn an isolated ``llama-server`` process on an ephemeral port and clean it up on exit."""
+    """Spawn an isolated ``llama-server`` process on an ephemeral port and clean it up on exit.
+
+    Supports V5.8 native cerebellar control vectors via ``--control-vector-scaled`` (automatically
+    setting ``cwd=control_vector_path.parent`` and passing the relative filename to avoid Windows
+    drive-letter colon splitting).
+    """
     model_path = Path(model_path)
     if not model_path.is_file():
         raise FileNotFoundError(f"missing_model_weights:{model_path}")
@@ -156,11 +166,24 @@ def launch_local_llama(
         "--port", str(port),
         "-ngl", "99",
         "-c", str(ctx),
-        "-b", "512",
-        "-ub", "256",
+        "-np", str(max(1, int(parallel))),
+        "-b", "1024" if embedding else "512",
+        "-ub", "1024" if embedding else "256",
         "-fa", "on",
         "--no-webui",
     ]
+    if embedding:
+        cmd.extend(["--embedding", "--pooling", "mean", "--embd-normalize", "-1"])
+    run_cwd = llama_exe.parent
+    if control_vector_path is not None and float(control_vector_scale) > 0.0:
+        cvp = Path(control_vector_path)
+        if not cvp.is_file():
+            raise FileNotFoundError(f"missing_control_vector:{cvp}")
+        run_cwd = cvp.parent
+        cmd.extend([
+            "--control-vector-scaled", f"{cvp.name}:{float(control_vector_scale):.3f}",
+            "--control-vector-layer-range", str(int(control_vector_layers[0])), str(int(control_vector_layers[1])),
+        ])
     log_path = log_dir / f"{tag}.log"
     client = LocalLlamaClient(port, key)
     with log_path.open("wb") as logf:
@@ -169,7 +192,7 @@ def launch_local_llama(
             env=env,
             stdout=logf,
             stderr=subprocess.STDOUT,
-            cwd=llama_exe.parent,
+            cwd=run_cwd,
             creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
         )
         try:
@@ -340,7 +363,9 @@ class TrueV5Pipeline:
                     seed=self.seed + volume_index * 31 + call_counter[0] * 13,
                 )
 
-            # V5.4 External Catalyst Engine (volume-level recursive collision, strictly refracted inside world_axioms!)
+            # V5.8 Tone-Aware Multi-Dimensional Catalyst Engine (volume-level collision, strictly refracted inside world_axioms!)
+            from .catalyst_engine import infer_catalyst_tone
+
             cfg_cat_strength = str(book_cfg.get("catalyst_strength") or "subtle").strip().lower()
             council_strength = (
                 catalyst_strength
@@ -352,13 +377,23 @@ class TrueV5Pipeline:
                 if allow_web_catalyst is not None
                 else bool(book_cfg.get("allow_web_catalyst", True))
             )
+            eff_tone = infer_catalyst_tone(
+                premise=resolved_premise,
+                world_axioms=resolved_axioms,
+                cast_cards=resolved_cast,
+                tags=book_cfg.get("tags") or (),
+                explicit_tone=str(book_cfg.get("catalyst_tone") or ""),
+            )
             cat_engine = CatalystEngine(
                 self.work_dir / "v5_sidecar",
                 allow_web=eff_web,
                 default_strength=council_strength,
+                tone_profile=eff_tone,
                 seed=self.seed + volume_index * 71,
             )
-            cat_cards = cat_engine.draw_catalysts(strength=council_strength, volume_index=volume_index, allow_web=eff_web)
+            cat_cards = cat_engine.draw_catalysts(
+                strength=council_strength, volume_index=volume_index, allow_web=eff_web, tone_profile=eff_tone
+            )
             cat_directive = cat_engine.format_prompt_directive(
                 cat_cards, strength=council_strength, world_axioms=resolved_axioms
             )
@@ -377,6 +412,7 @@ class TrueV5Pipeline:
                 reuse_meta=reuse_meta,
                 catalyst_directive=cat_directive,
                 enable_chemistry_audition=True,
+                tone_profile=eff_tone,
             )
 
         self.sidecar.save_volume_beat_sheet(sheet)
@@ -503,6 +539,40 @@ class TrueV5Pipeline:
                 None,
             )
             if target_vol is not None:
+                # Auto-lock already-written prefix chapters in this volume so Genesis Council NEVER overwrites or contradicts them!
+                from .genesis_council import ChapterBeatSeed
+                auto_prefix_seeds: list[ChapterBeatSeed] = []
+                for prev_ch in range(target_vol.start_chapter, chapter):
+                    p_plan = self.work_dir / f"chapter-{prev_ch:03d}" / "dramatic_plan.json"
+                    if not p_plan.is_file():
+                        p_plan = self.work_dir / "v5_sidecar" / "dramatic_plans" / f"chapter-{prev_ch:04d}.json"
+                    if not p_plan.is_file():
+                        continue
+                    try:
+                        pd = json.loads(p_plan.read_text(encoding="utf-8"))
+                        p_cast: list[str] = []
+                        for blk in pd.get("blocks") or ():
+                            for cn in blk.get("present_cast") or ():
+                                if cn and cn not in p_cast:
+                                    p_cast.append(str(cn))
+                        if not p_cast:
+                            p_cast = [resolved_protag]
+                        obj_txt = str(pd.get("objective") or "").strip()
+                        hook_txt = str((pd.get("chapter_hook") or {}).get("hook_payload") or "").strip()
+                        seed_txt = f"{obj_txt}；章尾：{hook_txt}" if hook_txt else (obj_txt or f"已定稿第{prev_ch}章")
+                        auto_prefix_seeds.append(
+                            ChapterBeatSeed(
+                                chapter=prev_ch,
+                                title_hint=str(pd.get("title") or f"第{prev_ch}章"),
+                                phase_tag=str(pd.get("phase_code") or "phase_a_hook"),
+                                active_cast=tuple(p_cast[:4]),
+                                beat_seed=seed_txt,
+                                mood_tag="banter_tension",
+                                foreshadow_cue="",
+                            )
+                        )
+                    except Exception:
+                        continue
                 beat_sheet = self.run_volume_genesis_council(
                     volume_index=target_vol.volume_index,
                     book_title=book_title,
@@ -510,6 +580,7 @@ class TrueV5Pipeline:
                     cast_cards=list(full_book_cards or cast_cards),
                     world_axioms=list(world_axioms),
                     roadmap=active_roadmap,
+                    locked_prefix_seeds=auto_prefix_seeds,
                     sync_new_cast_to_config=True,
                 )
                 book_cfg = self._load_book_config()
@@ -594,13 +665,25 @@ class TrueV5Pipeline:
             if allow_web_catalyst is not None
             else bool(book_cfg.get("allow_web_catalyst", True))
         )
+        from .catalyst_engine import infer_catalyst_tone
+
+        eff_cat_tone = infer_catalyst_tone(
+            premise=premise,
+            world_axioms=effective_axioms,
+            cast_cards=merged_pool_cards,
+            tags=book_cfg.get("tags") or (),
+            explicit_tone=str(book_cfg.get("catalyst_tone") or ""),
+        )
         cat_engine = CatalystEngine(
             self.work_dir / "v5_sidecar",
             allow_web=eff_cat_web,
             default_strength=eff_cat_strength,
+            tone_profile=eff_cat_tone,
             seed=self.seed + chapter * 29,
         )
-        cat_cards = cat_engine.draw_catalysts(strength=eff_cat_strength, chapter=chapter, allow_web=eff_cat_web)
+        cat_cards = cat_engine.draw_catalysts(
+            strength=eff_cat_strength, chapter=chapter, allow_web=eff_cat_web, tone_profile=eff_cat_tone
+        )
         catalyst_directive = cat_engine.format_think_whisper(
             cat_cards, strength=eff_cat_strength, world_axioms=effective_axioms
         )
@@ -609,6 +692,29 @@ class TrueV5Pipeline:
         lorebook = self.sidecar.load_lorebook()
         if lorebook.ensure_seeded(cast_cards=merged_pool_cards, world_axioms=effective_axioms) > 0:
             self.sidecar.save_lorebook(lorebook)
+
+        # V5.8 Optional BookCorpusPack + Irreversible EmotionalArcLedger + Rough-Emotional Voice
+        from .book_corpus_forger import BookCorpusPack
+        from .emotional_arc_ledger import EmotionalArcLedger
+
+        v58_pack_path = self.work_dir / "book_corpus_pack.json"
+        v58_pack: BookCorpusPack | None = BookCorpusPack.load(v58_pack_path) if v58_pack_path.is_file() else None
+        v58_rough = bool(book_cfg.get("rough_emotional_voice", v58_pack is not None))
+        v58_use_cv = bool(book_cfg.get("enable_cerebellar_cv", True)) and (v58_pack is not None)
+        emo_ledger_path = (
+            self.work_dir / "emotional_arc_ledger.json"
+            if (self.work_dir / "emotional_arc_ledger.json").is_file()
+            else self.work_dir / "v5_sidecar" / "emotional_arc_ledger.json"
+        )
+        v58_emo_ledger: EmotionalArcLedger | None = None
+        v58_emo_directive = None
+        if emo_ledger_path.is_file() or v58_rough or v58_pack is not None:
+            v58_emo_ledger = EmotionalArcLedger.load(emo_ledger_path)
+            v58_emo_ledger.ensure_seeded_from_cast(protagonist=resolved_protag, cast_cards=merged_pool_cards)
+            active_cnames = [re.split(r"[（(：:]", str(c), maxsplit=1)[0].strip() for c in effective_cast_cards]
+            v58_emo_directive = v58_emo_ledger.directive_for_chapter(chapter, active_cast=active_cnames)
+            if v58_emo_directive.author_prompt_note:
+                resolved_seed = f"{resolved_seed}\n\n{v58_emo_directive.author_prompt_note}"
 
         # Stage 1: Dramatic AuthorMind (+ V5.6 High-IQ Asymmetric Actor Rehearsal on already-loaded Native Qwen3.5-9B!)
         precomputed_rehearsals: dict[int, str] = {}
@@ -707,28 +813,55 @@ class TrueV5Pipeline:
         )
         self.sidecar.save_event_graph(graph)
 
-        # Stage 3: Short-Range CoT-Polluted Relay WriterMind (V5.6 Dynamic Lorebook + Pre-rehearsed Native-9B Spine!)
+        # Stage 3: Short-Range CoT-Polluted Relay WriterMind (V5.8 Dynamic Dual-Brain when BookCorpusPack is present, else V5.6/V5.7!)
         use_flow_polish = bool(enable_flow_polish) if enable_flow_polish is not None else False
-        with launch_local_llama(self.writer_model, log_dir=logs_dir, tag=f"ch{chapter:03d}_writer") as writer_srv:
-            writer = CoTRelayWriter(
-                writer_srv,
-                tracker=self.tracker,
-                profile=self.writer_profile,
-                seed=self.seed + chapter * 100,
-            )
-            relay = writer.draft_chapter(
+        has_any_cv = bool(
+            v58_use_cv
+            and v58_pack is not None
+            and any(v58_pack.get_control_vector_path(blk.emotion_register) is not None for blk in plan.blocks)
+        )
+        if has_any_cv:
+            relay = draft_chapter_dual_brain(
                 plan,
+                writer_model_path=self.writer_model,
                 book_title=book_title,
-                world_context=world_context,
-                protected_names=protected_names,
-                scene_packet_note=scene_packet_note,
-                use_opening_seed=True,
-                enable_flow_polish=use_flow_polish,
+                tracker=self.tracker,
+                log_dir=logs_dir,
+                book_corpus_pack=v58_pack,
+                emotional_ledger=v58_emo_ledger,
                 lorebook=lorebook,
-                enable_rehearsal=bool(enable_actor_rehearsal and not precomputed_rehearsals),
-                force_rehearsal_blocks=() if precomputed_rehearsals else force_rehearsal_blocks,
+                protected_names=protected_names,
+                writer_profile=self.writer_profile,
+                rough_emotional_voice=v58_rough,
+                seed=self.seed + chapter * 100,
+                world_context=world_context,
+                use_opening_seed=True,
                 precomputed_rehearsals=precomputed_rehearsals,
             )
+        else:
+            with launch_local_llama(self.writer_model, log_dir=logs_dir, tag=f"ch{chapter:03d}_writer") as writer_srv:
+                writer = CoTRelayWriter(
+                    writer_srv,
+                    tracker=self.tracker,
+                    profile=self.writer_profile,
+                    seed=self.seed + chapter * 100,
+                )
+                relay = writer.draft_chapter(
+                    plan,
+                    book_title=book_title,
+                    world_context=world_context,
+                    protected_names=protected_names,
+                    scene_packet_note=scene_packet_note,
+                    use_opening_seed=True,
+                    enable_flow_polish=use_flow_polish,
+                    lorebook=lorebook,
+                    enable_rehearsal=bool(enable_actor_rehearsal and not precomputed_rehearsals),
+                    force_rehearsal_blocks=() if precomputed_rehearsals else force_rehearsal_blocks,
+                    precomputed_rehearsals=precomputed_rehearsals,
+                    book_corpus_pack=v58_pack,
+                    rough_emotional_voice=v58_rough,
+                    emotional_note=(v58_emo_directive.writer_emotion_note if v58_emo_directive is not None else ""),
+                )
         for reh_row in list(stage1_rehearsal_rows) + list(relay.rehearsals):
             self.sidecar.save_rehearsal(chapter, str(reh_row.get("block_id") or "blk"), reh_row)
 
@@ -802,6 +935,16 @@ class TrueV5Pipeline:
         self.sidecar.append_humanfeel_review(patch_report.review, include_narrative_feedback=True)
         ledger.record_plan(plan, prev_hook_answered=bool(plan.prev_hook_resolution or chapter == 1))
         self.sidecar.save_payoff_ledger(ledger)
+        if v58_emo_ledger is not None:
+            v58_emo_ledger.record_chapter_outcome(
+                chapter=chapter,
+                hook_type=plan.chapter_hook.hook_type,
+                block_registers=[b.emotion_register for b in plan.blocks],
+                chapter_text=patch_report.draft_after,
+                focus_pair_key=(v58_emo_directive.focus_pair_key if v58_emo_directive is not None else ""),
+                milestone_summary=plan.micro_payoff or plan.title,
+            )
+            v58_emo_ledger.save(emo_ledger_path)
 
         final_metrics = self.tracker.score_chapter(patch_report.draft_after)
         ch_dir = self.work_dir / f"chapter-{chapter:03d}"
@@ -829,9 +972,227 @@ class TrueV5Pipeline:
         return run_result
 
 
+def draft_chapter_dual_brain(
+    plan: DramaticChapterPlan,
+    *,
+    writer_model_path: Path,
+    book_title: str,
+    tracker: OnlinePenaltyTracker,
+    log_dir: Path,
+    book_corpus_pack: Any = None,
+    emotional_ledger: Any = None,
+    lorebook: Any = None,
+    protected_names: Sequence[str] = (),
+    writer_profile: str = "writing_dpo",
+    rough_emotional_voice: bool = True,
+    seed: int = 42061,
+    world_context: str = "",
+    use_opening_seed: bool = True,
+    precomputed_rehearsals: Mapping[int, str] | None = None,
+) -> RelayDraftResult:
+    """V5.8 Dynamic Dual-Brain Chapter Drafter.
+
+    Automatically coordinates per-micro-scene Brain `<think>` cadence + Pink-Elephant Shield
+    (with opt-in Rough-Emotional Voice cooling) AND per-micro-scene Cerebellar `.gguf` control
+    vector switching (~2.8s GPU reload per distinct block mode; zero reloads if blocks share a CV).
+    """
+    from .cot_writer import (
+        CONTAMINANT_SHIELD_TERMS,
+        PROMPT_META_LEAK_TERMS,
+        RelayBlockArtifact,
+        _apply_extra_term_cooling,
+        _count_cjk_words,
+        build_pink_elephant_logit_bias,
+        build_relay_block_prompt,
+        clean_relay_output,
+        detect_block_overheat_tokens,
+        trim_to_sentence_end,
+    )
+
+    t_all = time.monotonic()
+    emo_note = ""
+    if emotional_ledger is not None and hasattr(emotional_ledger, "directive_for_chapter"):
+        all_cast = list(dict.fromkeys(c for b in plan.blocks for c in b.present_cast))
+        emo_dir = emotional_ledger.directive_for_chapter(plan.chapter, active_cast=all_cast)
+        emo_note = emo_dir.writer_emotion_note
+
+    auto_protected: list[str] = list(protected_names)
+    for blk in plan.blocks:
+        auto_protected.extend(blk.present_cast)
+        auto_protected.extend(blk.offstage_voices)
+    auto_protected.extend(plan.jargon_budget)
+
+    pack_shields: tuple[str, ...] = tuple(getattr(book_corpus_pack, "shield_terms", ()) or ())
+    pack_pose_cool: tuple[str, ...] = tuple(getattr(book_corpus_pack, "ornate_pose_cool_terms", ()) or ())
+    use_rough = bool(rough_emotional_voice or (book_corpus_pack is not None and getattr(book_corpus_pack, "rough_voice_enabled", False)))
+    cv_scale = float(getattr(book_corpus_pack, "cv_scale", 1.8) if book_corpus_pack is not None else 0.0)
+    cv_layers = tuple(getattr(book_corpus_pack, "cv_layer_range", (22, 30)) if book_corpus_pack is not None else (22, 30))
+
+    block_cvs: list[Path | None] = [
+        (book_corpus_pack.get_control_vector_path(blk.emotion_register) if book_corpus_pack is not None else None)
+        for blk in plan.blocks
+    ]
+    chapter_cast_names = list(dict.fromkeys(
+        [c for b in plan.blocks for c in list(b.present_cast) + list(b.offstage_voices)]
+        + ([plan.protagonist_name] if plan.protagonist_name else [])
+    ))
+
+    assembled: list[str] = []
+    artifacts: list[RelayBlockArtifact] = []
+    lore_traces: list[dict[str, Any]] = []
+    dynamic_cool_map: dict[str, float] = {}
+    prev_tail = ""
+    total = len(plan.blocks)
+
+    def _run_block_on_client(client: LocalLlamaClient, idx: int, blk: Any) -> None:
+        nonlocal prev_tail
+        writer = CoTRelayWriter(client, tracker=tracker, profile=writer_profile, seed=seed)
+        logit_bias = build_pink_elephant_logit_bias(
+            client,
+            tracker,
+            protected_names=auto_protected,
+            profile_name=writer_profile,
+            extra_shield_terms=pack_shields,
+            rough_emotional_voice=use_rough,
+            ornate_pose_cool_terms=pack_pose_cool,
+        )
+        lore_note = ""
+        retired_cool: tuple[str, ...] = ()
+        if lorebook is not None:
+            lsel = lorebook.select_for_block(
+                present_cast=blk.present_cast,
+                offstage_voices=blk.offstage_voices,
+                location=blk.location,
+                query_text=f"{blk.surface_play} {blk.undercurrent_slip} {' '.join(blk.fact_nails)}",
+            )
+            lore_note = lsel.prompt_note
+            retired_cool = lsel.retired_cool_terms
+            lore_traces.append({"block_id": blk.block_id, **lsel.to_dict()})
+
+        cad_ov = (
+            str(book_corpus_pack.get_brain_slice(blk.emotion_register) or "")
+            if book_corpus_pack is not None and hasattr(book_corpus_pack, "get_brain_slice")
+            else ""
+        )
+        up, tp, ps = build_relay_block_prompt(
+            plan=plan,
+            block=blk,
+            block_index=idx,
+            total_blocks=total,
+            book_title=book_title,
+            world_context=world_context,
+            prev_tail=prev_tail,
+            lorebook_note=lore_note,
+            rehearsal_note=str((precomputed_rehearsals or {}).get(idx) or ""),
+            use_opening_seed=use_opening_seed,
+            cadence_override=cad_ov,
+            rough_emotional_voice=use_rough,
+            emotional_note=emo_note,
+        )
+        full_p = writer._apply_template_prefix(up) + tp + ps
+        n_pred = max(1200, min(1950, int(blk.target_words * 1.70)))
+        t0 = time.monotonic()
+        cleaned = ""
+        meta: dict[str, Any] = {}
+        retry_cool: dict[str, float] = {}
+        for attempt in range(2):
+            merged_cool = dict(dynamic_cool_map)
+            for rt in retired_cool:
+                merged_cool[rt] = min(merged_cool.get(rt, 0.0), -2.8)
+            for rt, rv in retry_cool.items():
+                merged_cool[rt] = min(merged_cool.get(rt, 0.0), rv)
+            block_bias = _apply_extra_term_cooling(client, logit_bias, merged_cool, protected_cast=chapter_cast_names)
+            raw_out, meta = client.completion(
+                full_p,
+                temperature=writer.cfg["temperature"] + attempt * 0.04,
+                top_p=writer.cfg["top_p"],
+                min_p=writer.cfg["min_p"],
+                repeat_penalty=writer.cfg["repeat_penalty"],
+                dry_multiplier=writer.cfg["dry_multiplier"],
+                dry_base=writer.cfg["dry_base"],
+                dry_allowed_length=writer.cfg["dry_allowed_length"],
+                dry_penalty_last_n=writer.cfg["dry_penalty_last_n"],
+                logit_bias=block_bias,
+                stop=["<|im_end|>", "<|endoftext|>"],
+                n_predict=n_pred,
+                seed=seed + idx * 17 + attempt * 131,
+            )
+            combined = (ps + raw_out).strip() if idx == 1 else raw_out.strip()
+            cleaned = clean_relay_output(combined, prev_tail=prev_tail)
+            if str(meta.get("stop_type") or "") == "limit" or (cleaned and cleaned[-1] not in "。！？!?…”』】"):
+                cleaned = trim_to_sentence_end(cleaned)
+            oh = detect_block_overheat_tokens(cleaned, cast_names=chapter_cast_names)
+            if attempt == 0 and (oh["meltdown_tokens"] or oh["repeated_phrases"]):
+                for mt in oh["meltdown_tokens"]:
+                    retry_cool[mt] = -4.6
+                continue
+            for ct in oh["cool_next"]:
+                prev_p = dynamic_cool_map.get(ct, 0.0)
+                dynamic_cool_map[ct] = round(max(-4.5, prev_p - 1.4 if prev_p < 0 else -3.0), 2)
+            break
+
+        all_shields = tuple(dict.fromkeys(list(CONTAMINANT_SHIELD_TERMS) + list(pack_shields) + list(PROMPT_META_LEAK_TERMS)))
+        leaks = tuple(w for w in all_shields if w in cleaned and w not in auto_protected)
+        paras = [p for p in cleaned.split("\n\n") if p.strip()]
+        artifacts.append(RelayBlockArtifact(
+            block_id=blk.block_id,
+            emotion_register=blk.emotion_register,
+            pure_words=_count_cjk_words(cleaned),
+            paragraphs=len(paras),
+            elapsed_sec=round(time.monotonic() - t0, 1),
+            stop_type=str(meta.get("stop_type") or ""),
+            tokens_predicted=int(meta.get("tokens_predicted") or 0),
+            anchor_leaks=leaks,
+            text=cleaned,
+        ))
+        assembled.append(cleaned)
+        prev_tail = "\n\n".join(paras[-2:]) if paras else cleaned[-320:]
+
+    unique_cvs = list(dict.fromkeys(block_cvs))
+    if len(unique_cvs) == 1:
+        cv_only = unique_cvs[0]
+        with launch_local_llama(
+            writer_model_path,
+            log_dir=log_dir,
+            tag=f"v58_dual_ch{plan.chapter}",
+            control_vector_path=cv_only,
+            control_vector_scale=cv_scale if cv_only else 0.0,
+            control_vector_layers=(int(cv_layers[0]), int(cv_layers[1])),
+        ) as client:
+            for idx, blk in enumerate(plan.blocks, 1):
+                _run_block_on_client(client, idx, blk)
+    else:
+        for idx, (blk, cvp) in enumerate(zip(plan.blocks, block_cvs), 1):
+            with launch_local_llama(
+                writer_model_path,
+                log_dir=log_dir,
+                tag=f"v58_dual_ch{plan.chapter}_b{idx}",
+                control_vector_path=cvp,
+                control_vector_scale=cv_scale if cvp else 0.0,
+                control_vector_layers=(int(cv_layers[0]), int(cv_layers[1])),
+            ) as client:
+                _run_block_on_client(client, idx, blk)
+
+    full_text = "\n\n".join(part for part in assembled if part)
+    all_leaks = tuple(dict.fromkeys(w for a in artifacts for w in a.anchor_leaks))
+    metrics = tracker.score_chapter(full_text)
+    return RelayDraftResult(
+        chapter=plan.chapter,
+        title=plan.title,
+        profile=writer_profile,
+        text=full_text,
+        blocks=tuple(artifacts),
+        metrics=metrics,
+        anchor_leaks=all_leaks,
+        total_sec=round(time.monotonic() - t_all, 1),
+        lore_trace=tuple(lore_traces),
+    )
+
+
 __all__ = [
     "LocalLlamaClient",
     "launch_local_llama",
+    "draft_chapter_dual_brain",
     "TrueV5ChapterRun",
     "TrueV5Pipeline",
 ]
