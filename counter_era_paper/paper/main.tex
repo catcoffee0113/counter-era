@@ -115,7 +115,10 @@ Instead of appending negative stylistic bans to the user prompt, Stage~3 constru
 
 To eliminate cross-story contamination and AI-slop attractors simultaneously, we apply a composite \textbf{Pink-Elephant Logit Shield} via \texttt{llama-server}'s native token-level \texttt{logit\_bias}:
 \begin{equation}
-\tilde{\ell}_t(v) = \ell_t(v) - \lambda_{\text{anc}}\mathbb{I}[v \in \mathcal{V}_{\text{anc}}] - \lambda_{\text{slop}}\mathbb{I}[v \in \mathcal{V}_{\text{slop}}] - \lambda_{\text{ret}}\mathbb{I}[v \in \mathcal{V}_{\text{ret}}] - \lambda_{\text{oh}}(t, v),
+\begin{aligned}
+\tilde{\ell}_t(v) ={}& \ell_t(v) - \lambda_{\text{anc}}\mathbb{I}[v \in \mathcal{V}_{\text{anc}}] - \lambda_{\text{slop}}\mathbb{I}[v \in \mathcal{V}_{\text{slop}}] \\
+                     & - \lambda_{\text{ret}}\mathbb{I}[v \in \mathcal{V}_{\text{ret}}] - \lambda_{\text{oh}}(t, v),
+\end{aligned}
 \label{eq:shield}
 \end{equation}
 where $\lambda_{\text{anc}}=12.0$ hard-blocks all non-character-name proper nouns occurring in the CC0 cadence bank ($\mathcal{V}_{\text{anc}}$, $20$ concrete anchor terms); $\lambda_{\text{slop}}$ cools multi-token simile triggers (``\textit{xiangshi}'', ``\textit{xiangshizai}''), em-dashes (\texttt{U+2014}\texttt{U+2014}), and melodramatic clich\'es; $\lambda_{\text{ret}}=2.8$ cools retired props from the Dynamic Lorebook; and $\lambda_{\text{oh}}(t,v)$ escalates dynamic penalties on any body-tick or noun root overheating within a chapter. Every generated block is finalized with a deterministic mobile brick-wall splitter ($\max = 130$ chars at sentence midpoints) and cross-block causal seam lock.
@@ -169,7 +172,7 @@ Table~\ref{tab:exp2} and Figure~\ref{fig:exp2} isolate every architectural compo
     \item \textbf{E2 $\to$ E3 (Causal Proof of the $-12.0$ Logit Shield).} Unshielded Closed-CoT (E2) immediately eliminates brick walls ($1.22\to 0.00$) and tightens paragraph cadence ($80.1\to 48.2$\,chars), but leaks $6$ literal CC0 anchor tokens across $4/9$ chapters in all three genres (\textit{Lao Liang}, \textit{brass scale}, \textit{mint candy}, \textit{ledger clip}, \textit{tangerine peel candy}) and spikes em-dashes to $5.55/1\text{k}$. Activating the $-12.0$ Pink-Elephant Shield (E3) drives anchor leakage to \textbf{$0/27$ shielded chapters ($0.0\%$)}, cuts similes $1.41\to 0.31/1\text{k}$ ($p=0.0172$), em-dashes $5.55\to 0.94/1\text{k}$ ($p=0.0001$), and clich\'es $0.22\to 0.00/1\text{k}$.
     \item \textbf{E3 $\to$ E4 (Dynamic Lorebook \& Stage-4 Surgical Guard).} Applying $18$ guarded local patches across $9$ chapters collapses deterministic structural glitches from $2.44\to 0.56/\text{ch}$ ($-77.0\%$; raw-to-final $1.44\to 0.56$) while restoring dialogue share ($30.6\%\to 40.1\%$).
     \item \textbf{E4 $\to$ E5 (Full COUNTER-ERA V5.6 with Blind Rehearsal).} Adding zero-reload Native-9B blind actor rehearsal achieves the strongest overall profile: \textbf{lowest similes} ($0.20/1\text{k}$, $-86.5\%$ vs.\ E0, $p=0.0026$; $p=0.0009$ vs.\ E1), \textbf{lowest not-but templates} ($0.15/1\text{k}$, $-93.1\%$, $p=0.0012$), \textbf{lowest structural glitches} ($0.11/\text{ch}$---only $1$ glitch across $9$ chapters, $-95.9\%$, $p=0.0002$; raw-to-final $1.22\to 0.11$ via $23$ patches), \textbf{$0$ anchor leaks}, \textbf{$0$ brick walls} ($p=0.0027$), optimal mobile pacing ($52.8$\,chars/para, $p=0.0005$), and the highest dialogue Distinct-2 among shielded models ($0.799$, $+17.2\%$ vs.\ E1).
-    \item \textbf{Cross-Genre Generalization & Latency.} Figure~\ref{fig:exp2}(d) shows the composite AI-slop index ($\text{Simile}+\text{Not-But}+\text{Em-Dash}/1\text{k}$) drops uniformly by $80.4\%$ in Rules-Horror ($7.92\to 1.55$), $85.0\%$ in Hard Sci-Fi ($9.47\to 1.42$), and $75.4\%$ in Xianxia Intrigue ($5.45\to 1.34$). Mean runtime rises only $+5.3$\,s/chapter ($28.5\to 33.8$\,s, $+18.6\%$) on a single RTX~5060.
+    \item \textbf{Cross-Genre Generalization \& Latency.} Figure~\ref{fig:exp2}(d) shows the composite AI-slop index ($\text{Simile}+\text{Not-But}+\text{Em-Dash}/1\text{k}$) drops uniformly by $80.4\%$ in Rules-Horror ($7.92\to 1.55$), $85.0\%$ in Hard Sci-Fi ($9.47\to 1.42$), and $75.4\%$ in Xianxia Intrigue ($5.45\to 1.34$). Mean runtime rises only $+5.3$\,s/chapter ($28.5\to 33.8$\,s, $+18.6\%$) on a single RTX~5060.
 \end{itemize}
 
 \subsection{Exp.~3: Macro Council Anti-Loop Ablation (C0--C2)}
@@ -177,7 +180,7 @@ Table~\ref{tab:exp2} and Figure~\ref{fig:exp2} isolate every architectural compo
 \begin{figure*}[t]
     \centering
     \includegraphics[width=\textwidth]{figures/fig4_council_and_longitudinal.pdf}
-    \caption{\textbf{Macro Planning & Longitudinal Production Validation.} (a) Experiment 3 ($3\times 16$-chapter volumes): C1 Naive Committee suffers catastrophic plot-loop collapse ($3.67$ duplicate pairs/vol, max overlap $1.000$), whereas C2 COUNTER-ERA achieves $100\%$ coverage and $0$ loop pairs. (b) Experiment 4 ($101$ live production chapters, $311{,}698$ pure words): V5.4.2 suffers severe simile drift ($3.64\to 7.12$/ch by Vol 3--4), which collapses vertically ($-94.1\%$) upon upgrading to V5.6 on Ch.~99--101.}
+    \caption{\textbf{Macro Planning \& Longitudinal Production Validation.} (a) Experiment 3 ($3\times 16$-chapter volumes): C1 Naive Committee suffers catastrophic plot-loop collapse ($3.67$ duplicate pairs/vol, max overlap $1.000$), whereas C2 COUNTER-ERA achieves $100\%$ coverage and $0$ loop pairs. (b) Experiment 4 ($101$ live production chapters, $311{,}698$ pure words): V5.4.2 suffers severe simile drift ($3.64\to 7.12$/ch by Vol 3--4), which collapses vertically ($-94.1\%$) upon upgrading to V5.6 on Ch.~99--101.}
     \label{fig:exp34}
 \end{figure*}
 
@@ -246,7 +249,8 @@ Table~\ref{tab:genre} details per-genre gains from E0 to E5 across Rules-Horror,
 \begin{table}[h]
 \centering
 \small
-\setlength{\tabcolsep}{3.6pt}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\columnwidth}{!}{%
 \begin{tabular}{llcccc}
 \toprule
 \textbf{Genre} & \textbf{Cond.} & \textbf{Sim.} & \textbf{Not-But} & \textbf{Em-D} & \textbf{Glitch} \\
@@ -260,7 +264,8 @@ Table~\ref{tab:genre} details per-genre gains from E0 to E5 across Rules-Horror,
 \multirow{2}{*}{Xianxia}      & E0 & 1.12 & 0.86 & 3.47 & 3.33 \\
                               & \textbf{E5} & \textbf{0.00} & \textbf{0.25} & \textbf{1.09} & \textbf{0.33} \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \caption{Per-genre E0 vs.\ E5 breakdown (mean across $3$ consecutive chapters per genre). Brick walls drop from $0.67/1.00/2.00$ to $0.00$ in every genre.}
 \label{tab:genre}
 \end{table}

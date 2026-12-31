@@ -302,6 +302,7 @@ def _build_latex_table(cache: dict[str, Any], models: list[str]) -> str:
         r"\centering",
         r"\small",
         r"\setlength{\tabcolsep}{3.4pt}",
+        r"\resizebox{\columnwidth}{!}{%",
         r"\begin{tabular}{llcccc}",
         r"\toprule",
         r"\textbf{Eval / Pair} & \textbf{Criterion} & \textbf{Win \%} & \textbf{Tie \%} & \textbf{Loss \%} & \textbf{$p$} \\",
@@ -352,7 +353,8 @@ def _build_latex_table(cache: dict[str, Any], models: list[str]) -> str:
             f"and {al['non_contradiction_pct']:.1f}\\% non-contradiction with \\texttt{{{models[0]}}}."
         )
     lines.extend([
-        r"\end{tabular}",
+        r"\end{tabular}%",
+        r"}",
         rf"\caption{{\textbf{{Cross-Family Position-Debiased LLM-as-a-Judge}} ({judge_names}, $18$ pairs $\times 2$ swapped orders per judge; mean position consistency ${mean_cons}\%$; order flips conservatively reconciled to Tie). Two-sided exact binomial sign-test $p$-values exclude ties.{ik_str}{pilot_str}}}",
         r"\label{tab:exp5_judge}",
         r"\end{table}",

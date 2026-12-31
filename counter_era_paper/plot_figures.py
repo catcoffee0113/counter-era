@@ -357,12 +357,13 @@ def build_fig3_ablation(e2: dict[str, Any]) -> dict[str, Any]:
                   edgecolor="#0F172A", lw=0.75, alpha=0.88, label="Avg Paragraph Length (chars)")
     for i, (p_val, w_val) in enumerate(zip(avg_p, walls)):
         lbl = f"{p_val:.0f}c\n(w={w_val:.1f})" if w_val > 0 else f"{p_val:.0f}c\n(0 wall)"
-        ax.text(i, p_val + 1.8, lbl, ha="center", va="bottom", fontsize=7.4, fontweight="bold")
+        y_off = 3.6 if i == 0 else 2.2
+        ax.text(i, p_val + y_off, lbl, ha="center", va="bottom", fontsize=7.2, fontweight="bold")
     ax.axhspan(45, 65, color="#10B981", alpha=0.10, label="Mobile Optimal Band (45-65c)")
     ax.set_xticks(x)
     ax.set_xticklabels(short)
     ax.set_ylabel("Mean Paragraph Length (Chars)")
-    ax.set_ylim(0, 114)
+    ax.set_ylim(0, 122)
 
     ax2 = ax.twinx()
     ax2.spines["top"].set_visible(False)
@@ -374,7 +375,7 @@ def build_fig3_ablation(e2: dict[str, Any]) -> dict[str, Any]:
                  bbox=dict(boxstyle="round,pad=0.22", facecolor="#F5F3FF", edgecolor="#A78BFA", lw=0.8))
     ax2.set_ylabel("Dialogue Distinct-2", color="#6D28D9")
     ax2.tick_params(axis="y", labelcolor="#6D28D9")
-    ax2.set_ylim(0.46, 0.90)
+    ax2.set_ylim(0.46, 0.96)
     ax.set_title("(c) Mobile Paragraph Pacing, Brick Walls & Dialogue Diversity")
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
@@ -545,16 +546,18 @@ def build_latex_tables(e1: dict[str, Any], e2: dict[str, Any], e3: dict[str, Any
 \begin{{table}}[t]
 \centering
 \small
-\setlength{{\tabcolsep}}{{4.2pt}}
+\setlength{{\tabcolsep}}{{3.5pt}}
+\resizebox{{\columnwidth}}{{!}}{{%
 \begin{{tabular}}{{lccccc}}
 \toprule
-\textbf{{Condition}} ($n=15$) & \textbf{{Simile/1k}} $\downarrow$ & \textbf{{Em-Dash/1k}} $\downarrow$ & \textbf{{Clich\'e/1k}} $\downarrow$ & \textbf{{Leak}} $\downarrow$ & \textbf{{Dialogue \%}} $\uparrow$ \\
+\textbf{{Condition}} ($n=15$) & \textbf{{Sim/1k}} $\downarrow$ & \textbf{{Em-D/1k}} $\downarrow$ & \textbf{{Clich\'e}} $\downarrow$ & \textbf{{Leak}} $\downarrow$ & \textbf{{Dlg \%}} $\uparrow$ \\
 \midrule
 Neutral Baseline & {s1['neutral']['simile_per_1k_mean']:.2f} & {s1['neutral']['em_dash_per_1k_mean']:.2f} & {s1['neutral']['cliche_per_1k_mean']:.2f} & {s1['neutral']['anchor_leak_total']} & {s1['neutral']['dialogue_pct_mean']:.1f}\% \\
 Negative-Ban Prompt & {s1['negative_prompt']['simile_per_1k_mean']:.2f} & {s1['negative_prompt']['em_dash_per_1k_mean']:.2f} & \textbf{{{s1['negative_prompt']['cliche_per_1k_mean']:.2f}}} & {s1['negative_prompt']['anchor_leak_total']} & \textcolor{{red!75!black}}{{{s1['negative_prompt']['dialogue_pct_mean']:.1f}\%}}$^{{\dagger}}$ \\
 \textbf{{Closed-CoT + Shield}} & \textbf{{{s1['closed_cot_shield']['simile_per_1k_mean']:.2f}}}$^{{***}}$ & \textbf{{{s1['closed_cot_shield']['em_dash_per_1k_mean']:.2f}}}$^{{***}}$ & {s1['closed_cot_shield']['cliche_per_1k_mean']:.2f} & \textbf{{{s1['closed_cot_shield']['anchor_leak_total']}}} & \textbf{{{s1['closed_cot_shield']['dialogue_pct_mean']:.1f}\%}}$^{{***}}$ \\
 \bottomrule
-\end{{tabular}}
+\end{{tabular}}%
+}}
 \caption{{\textbf{{Experiment 1: Pink-Elephant Paradox \& Negative-Prompt Voice Collapse}} ($n=45$ controlled continuations across 3 genres on Writing-DPO-9B). Negative-ban prompting fails to achieve statistical significance on simile suppression ($p={e1_stats['simile_per_1k']['p_neu_neg']:.3f}$) while collapsing dialogue share by $66.9\%$ ($^\dagger p={e1_stats['dialogue_pct']['p_neu_neg']:.4f}$). Closed-CoT CC0 injection with token-level shielding reduces similes by $95.1\%$ ($^{{***}}p={e1_stats['simile_per_1k']['p_neu_cot']:.4f}$), em-dashes by $83.0\%$ ($p={e1_stats['em_dash_per_1k']['p_neu_cot']:.4f}$), leaks $0$ CC0 anchor terms, and boosts dialogue $5.0\times$ over negative prompting ($p={e1_stats['dialogue_pct']['p_neg_cot']:.4f}$).}}
 \label{{tab:exp1}}
 \end{{table}}
@@ -562,7 +565,8 @@ Negative-Ban Prompt & {s1['negative_prompt']['simile_per_1k_mean']:.2f} & {s1['n
 \begin{{table*}}[t]
 \centering
 \small
-\setlength{{\tabcolsep}}{{4.8pt}}
+\setlength{{\tabcolsep}}{{4.2pt}}
+\resizebox{{\textwidth}}{{!}}{{%
 \begin{{tabular}}{{lccccccccc}}
 \toprule
 \textbf{{Condition}} ($n=9$ ch) & \textbf{{Anchor}} & \textbf{{Simile}} & \textbf{{Not-But}} & \textbf{{Em-Dash}} & \textbf{{Clich\'e}} & \textbf{{Walls}} & \textbf{{Avg Para}} & \textbf{{Dlg D2}} & \textbf{{Glitch}} \\
@@ -575,7 +579,8 @@ E3: + Pink-Elephant Shield & \textbf{{0}} & {s2['E3_pink_shield']['simile_per_1k
 E4: + Lorebook \& Stage-4 Patch & \textbf{{0}} & {s2['E4_lore_patch']['simile_per_1k']:.2f} & {s2['E4_lore_patch']['not_but_per_1k']:.2f} & \textbf{{{s2['E4_lore_patch']['em_dash_per_1k']:.2f}}} & {s2['E4_lore_patch']['cliche_per_1k']:.2f} & \textbf{{0.00}} & {s2['E4_lore_patch']['avg_para']:.1f} & {s2['E4_lore_patch']['dialogue_distinct2']:.3f} & {s2['E4_lore_patch']['det_glitch_per_ch']:.2f} \\
 \textbf{{E5: Full COUNTER-ERA V5.6}} & \textbf{{0}} & \textbf{{{s2['E5_counter_era_full']['simile_per_1k']:.2f}}}$^{{**}}$ & \textbf{{{s2['E5_counter_era_full']['not_but_per_1k']:.2f}}}$^{{**}}$ & 1.09$^{{**}}$ & {s2['E5_counter_era_full']['cliche_per_1k']:.2f} & \textbf{{0.00}}$^{{**}}$ & \textbf{{{s2['E5_counter_era_full']['avg_para']:.1f}}}$^{{***}}$ & 0.799 & \textbf{{{s2['E5_counter_era_full']['det_glitch_per_ch']:.2f}}}$^{{***}}$ \\
 \bottomrule
-\end{{tabular}}
+\end{{tabular}}%
+}}
 \caption{{\textbf{{Experiment 2: Controlled 6-Condition Cross-Genre Ablation}} (54 chapters = 6 conditions $\times$ 3 genres $\times$ 3 chapters, fixed canonical seeds, 1$\times$ RTX 5060). $^{{**}}p<0.005$, $^{{***}}p<0.001$ (two-sided permutation test, $10{{,}}000$ resamples, E5 vs. E0). E1 exhibits em-dash rebound ($+32.3\%$) and dialogue loop degeneration ($\text{{Distinct-2}}=0.682$, min $0.348$). E2 proves unshielded Closed-CoT leaks $6$ literal CC0 anchor tokens across $4/9$ chapters; enabling the $-12.0$ Logit Shield (E3--E5) drives leakage to $0/27$ ($0.0\%$) and cuts em-dashes $5.55\to 0.94$ ($p={e2_pvals['em_dash_per_1k']['p_E2_E3']:.4f}$). Full E5 cuts similes $-86.5\%$, ``not-but'' $-93.1\%$, brick walls $-100\%$, and structural glitches $-95.9\%$ at $33.8$\,s/chapter ($+18.6\%$ wall-clock overhead vs. E0's $28.5$\,s).}}
 \label{{tab:exp2}}
 \end{{table*}}
@@ -583,16 +588,18 @@ E4: + Lorebook \& Stage-4 Patch & \textbf{{0}} & {s2['E4_lore_patch']['simile_pe
 \begin{{table}}[t]
 \centering
 \small
-\setlength{{\tabcolsep}}{{3.8pt}}
+\setlength{{\tabcolsep}}{{3.5pt}}
+\resizebox{{\columnwidth}}{{!}}{{%
 \begin{{tabular}}{{lccccc}}
 \toprule
-\textbf{{Planner}} (3 Genres) & \textbf{{Cov.}} $\uparrow$ & \textbf{{Max Ov.}} $\downarrow$ & \textbf{{Loops}} $\downarrow$ & \textbf{{Cast}} $\uparrow$ & \textbf{{Mood H}} \\
+\textbf{{Planner}} (3 Genres) & \textbf{{Cov.}} $\uparrow$ & \textbf{{Max Ov.}} $\downarrow$ & \textbf{{Loops}} $\downarrow$ & \textbf{{Cast}} $\uparrow$ & \textbf{{Mood $H$}} \\
 \midrule
 C0: Single-Shot & {s3['C0_single_shot']['coverage_pct']:.1f}\% & \textbf{{{s3['C0_single_shot']['max_pair_overlap']:.3f}}} & \textbf{{{s3['C0_single_shot']['loop_pairs_ge_050']:.2f}}} & {s3['C0_single_shot']['support_cast_retention_pct']:.0f}\% & {s3['C0_single_shot']['mood_entropy']:.2f} \\
 C1: Naive Committee & \textbf{{100.0\%}} & {s3['C1_naive_committee']['max_pair_overlap']:.3f} & 3.67 & \textbf{{100\%}} & {s3['C1_naive_committee']['mood_entropy']:.2f} \\
 \textbf{{C2: COUNTER-ERA}} & \textbf{{100.0\%}} & {s3['C2_counter_era_council']['max_pair_overlap']:.3f} & \textbf{{0.00}} & \textbf{{100\%}} & \textbf{{{s3['C2_counter_era_council']['mood_entropy']:.2f}}} \\
 \bottomrule
-\end{{tabular}}
+\end{{tabular}}%
+}}
 \caption{{\textbf{{Experiment 3: Macro Council Ablation}} (16-chapter volume blueprints $\times$ 3 genres). Single-shot planning truncates early ($91.7\%$ coverage; $12/16$ in Rules-Horror). Naive multi-agent debate suffers catastrophic plot-loop collapse (mean $3.67$ chapter pairs $\ge 0.50$ bigram overlap; max $1.000$ identical duplicate). COUNTER-ERA's Adversarial Deadlock + Mini-Arc Ladder + Audition Spark achieves $100\%$ coverage, $100\%$ title uniqueness, $0$ loop pairs, and structured mood pacing ($H=1.78$ vs. flat $4.00$).}}
 \label{{tab:exp3}}
 \end{{table}}
@@ -601,18 +608,20 @@ C1: Naive Committee & \textbf{{100.0\%}} & {s3['C1_naive_committee']['max_pair_o
 \centering
 \small
 \setlength{{\tabcolsep}}{{3.5pt}}
+\resizebox{{\columnwidth}}{{!}}{{%
 \begin{{tabular}}{{lcccc}}
 \toprule
-\textbf{{Production Era}} & \textbf{{Simile/ch}} & \textbf{{Wrist/ch}} & \textbf{{Walls/ch}} & \textbf{{Hooks}} \\
+\textbf{{Production Era}} & \textbf{{Sim/ch}} & \textbf{{Wrist/ch}} & \textbf{{Walls/ch}} & \textbf{{Hooks}} \\
 \midrule
-V4 Baseline (111 ch, 345k) & High & --- & High & Weak \\
-V5.4.2 (Ch 1--98, 355k) & {v542['like_per_ch']:.2f} & {v542['wrist_per_ch']:.2f} & {v542['brick_walls_per_ch']:.2f} & 1/98 \\
-\quad \textit{{Vol 1 $\to$ Vol 3--4 Drift}} & \textit{{3.64 $\to$ 7.12}} & \textit{{5.64 $\to$ 4.13}} & \textit{{2.12 $\to$ 2.52}} & \textit{{1 type}} \\
-\textbf{{V5.6 (Ch 99--101, live)}} & \textbf{{{v56['like_per_ch']:.2f}}} & \textbf{{{v56['wrist_per_ch']:.2f}}} & \textbf{{{v56['brick_walls_per_ch']:.2f}}} & \textbf{{3/3}} \\
+V4 Baseline (111 ch) & High & --- & High & Weak \\
+V5.4.2 (Ch 1--98) & {v542['like_per_ch']:.2f} & {v542['wrist_per_ch']:.2f} & {v542['brick_walls_per_ch']:.2f} & 1/98 \\
+\quad \textit{{Vol 1 $\to$ 3--4 Drift}} & \textit{{3.64$\to$7.12}} & \textit{{5.64$\to$4.13}} & \textit{{2.12$\to$2.52}} & \textit{{1 type}} \\
+\textbf{{V5.6 (Ch 99--101)}} & \textbf{{{v56['like_per_ch']:.2f}}} & \textbf{{{v56['wrist_per_ch']:.2f}}} & \textbf{{{v56['brick_walls_per_ch']:.2f}}} & \textbf{{3/3}} \\
 \midrule
 \textbf{{V5.4.2 $\to$ V5.6 Delta}} & \textbf{{-94.1\%}} & \textbf{{-85.3\%}} & \textbf{{-100\%}} & \textbf{{3$\times$}} \\
 \bottomrule
-\end{{tabular}}
+\end{{tabular}}%
+}}
 \caption{{\textbf{{Experiment 4: Real-World 101-Chapter Longitudinal Telemetry}} (311,698 pure words / 365k+ platform characters, 98/98 platform safety \& format audit pass). Without V5.5--V5.6 multi-token cooling and hook rotation, V5.4.2 exhibited severe long-horizon simile drift ($3.64\to 7.12$/ch by Vol 3--4) and hook monopoly (98/98 \texttt{{door\_kick\_in}}). Upgrading to V5.6 collapsed similes by $94.1\%$, wrist ticks by $85.3\%$, brick walls to $0$, and restored 3/3 distinct hook types.}}
 \label{{tab:exp4}}
 \end{{table}}
