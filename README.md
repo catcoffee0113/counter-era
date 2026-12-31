@@ -75,9 +75,9 @@ Every cadence anchor in `counter_era_paper/cc0_cadence.py` (wired directly as th
 
 ## Citation
 ```bibtex
-@misc{counter-era-2026,
+@misc{wan2026counterera,
   title  = {COUNTER-ERA: Overcoming Long-Horizon Prose Collapse in 9B Local LLMs via Closed-CoT Cadence Injection, Pink-Elephant Logit Shielding, and Asymmetric Blind Actor Rehearsal},
-  author = {COUNTER-ERA Research Team},
+  author = {Wan, Junzhuo},
   year   = {2026},
   url    = {https://github.com/catcoffee0113/counter-era}
 }
