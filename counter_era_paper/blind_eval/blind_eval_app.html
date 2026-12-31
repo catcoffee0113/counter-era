@@ -103,10 +103,18 @@
         <label style="font-size:13px;color:var(--muted);margin-right:6px;">评测员代号（如 R1 / R2 / R3）：</label>
         <input id="raterId" type="text" placeholder="请输入匿名代号，如 R1" />
       </div>
-      <div style="display:flex;gap:10px;align-items:center;">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span class="progress-pill" id="progPill">已完成 0 / 18 题</span>
-        <button class="nbtn primary" id="exportBtn" onclick="exportJson()">导出评分 JSON</button>
+        <button class="nbtn primary" id="copyBtn" onclick="copyResult()">复制结果发微信</button>
+        <button class="nbtn" id="exportBtn" onclick="exportJson()">下载 JSON</button>
       </div>
+    </div>
+    <div id="resultBoxWrap" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+        <span id="copyStatus" style="font-size:13px;color:#34d399;font-weight:600;">请长按下方文本框全选复制，直接微信发回即可：</span>
+        <button class="nbtn" style="padding:5px 10px;font-size:12px;" onclick="selectResultText()">全选文本</button>
+      </div>
+      <textarea id="resultText" readonly style="width:100%;height:110px;background:#020617;color:#cbd5e1;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11.5px;font-family:monospace;"></textarea>
     </div>
   </header>
 
@@ -234,17 +242,17 @@ function render() {
   }).join("");
 }
 
-function exportJson() {
+function buildPayload() {
   const doneCount = PAIRS.filter(x => isDone(x.pair_id)).length;
   if (!state.rater_id) {
-    alert("请先在顶部输入你的匿名代号（例如 R1 / R2 / R3）再导出！");
+    alert("请先在顶部输入你的匿名代号（例如 R1 / R2 / R3）！");
     raterInput.focus();
-    return;
+    return null;
   }
   if (doneCount < PAIRS.length) {
-    if (!confirm(`还有 ${PAIRS.length - doneCount} 题未填完，确定现在导出吗？`)) return;
+    if (!confirm(`还有 ${PAIRS.length - doneCount} 题未填完，确定现在提交吗？`)) return null;
   }
-  const payload = {
+  return {
     schema: "counter_era_blind_eval_response_v1",
     rater_id: state.rater_id,
     submitted_at: new Date().toISOString(),
@@ -253,6 +261,45 @@ function exportJson() {
     votes: state.votes,
     comments: state.comments,
   };
+}
+
+function selectResultText() {
+  const ta = document.getElementById("resultText");
+  ta.focus();
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+}
+
+async function copyResult() {
+  const payload = buildPayload();
+  if (!payload) return;
+  const compact = JSON.stringify(payload);
+  const wrap = document.getElementById("resultBoxWrap");
+  const ta = document.getElementById("resultText");
+  const st = document.getElementById("copyStatus");
+  wrap.style.display = "block";
+  ta.value = compact;
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(compact);
+      copied = true;
+    }
+  } catch (e) {}
+  if (!copied) {
+    ta.focus();
+    ta.select();
+    try { copied = document.execCommand("copy"); } catch (e) {}
+  }
+  st.textContent = copied
+    ? "已自动复制到剪贴板！直接切回微信粘贴发送即可（下方文本框也可手动全选复制）："
+    : "当前手机浏览器限制自动复制，请点右侧「全选文本」或长按下方方框复制后发回微信：";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function exportJson() {
+  const payload = buildPayload();
+  if (!payload) return;
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
