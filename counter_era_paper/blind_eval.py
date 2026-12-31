@@ -273,12 +273,13 @@ def _render_standalone_html(public_pairs: list[dict[str, Any]], *, cloud_api: st
       <div id="successTitle" style="font-size:15.5px;font-weight:700;margin-bottom:4px;">✅ 提交成功！结果已自动保存到云端</div>
       <div id="successSub" style="font-size:13px;color:#a7f3d0;">无需下载文件，也无需复制发送，直接关闭页面即可，非常感谢你的参与！</div>
     </div>
-    <div id="resultBoxWrap" style="display:none;margin-top:14px;padding:14px;background:#451a03;border:1px solid #f59e0b;border-radius:10px;">
-      <div id="copyStatus" style="font-size:13.5px;color:#fef3c7;font-weight:700;margin-bottom:8px;">当前手机网络暂连不上云端，已自动生成 1 小行短码作为兜底，点右侧一键复制发回微信即可：</div>
+    <div id="resultBoxWrap" style="display:none;margin-top:14px;padding:16px;background:#064e3b;border:1px solid #10b981;border-radius:10px;">
+      <div id="copyStatus" style="font-size:14.5px;color:#ecfdf5;font-weight:700;margin-bottom:8px;">✅ 答题完成！点下面按钮把这 1 小行回执短码发回微信即可计入统计：</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input id="resultText" type="text" readonly style="flex:1;min-width:220px;background:#1c1917;color:#fcd34d;border:1px solid #f59e0b;border-radius:8px;padding:10px 12px;font-size:14px;font-family:monospace;font-weight:700;letter-spacing:0.4px;" />
-        <button class="nbtn primary" onclick="selectResultText()">一键复制短码</button>
+        <input id="resultText" type="text" readonly style="flex:1;min-width:220px;background:#022c22;color:#6ee7b7;border:1px solid #34d399;border-radius:8px;padding:10px 12px;font-size:14px;font-family:monospace;font-weight:700;letter-spacing:0.4px;" />
+        <button class="nbtn primary" style="padding:10px 18px;" onclick="selectResultText()">一键复制短码</button>
       </div>
+      <div style="font-size:12px;color:#a7f3d0;margin-top:6px;">提示：你的作答已自动保存在本机浏览器，无需下载文件，复制这 1 行粘回聊天框就行～</div>
     </div>
   </header>
 
@@ -448,7 +449,7 @@ function selectResultText() {{
     ok = true;
   }}
   if (ok) {{
-    document.getElementById("copyStatus").textContent = "已复制兜底短码！切回微信粘贴这一行即可，非常感谢！";
+    document.getElementById("copyStatus").textContent = "✅ 已复制到剪贴板！直接切回微信粘贴这一行发送就行，非常感谢！";
   }}
 }}
 
@@ -488,7 +489,7 @@ async function submitToCloud() {{
   if (CLOUD_SUBMIT_URL) {{
     try {{
       const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 9000);
+      const timer = setTimeout(() => ctrl.abort(), 3000);
       const res = await fetch(CLOUD_SUBMIT_URL, {{
         method: "POST",
         headers: {{ "Content-Type": "application/json" }},
@@ -519,17 +520,27 @@ async function submitToCloud() {{
     return;
   }}
 
-  // Graceful offline fallback: show ultra-short 31-char receipt code
-  btn.textContent = "重试云端提交";
+  // Fast 3s graceful fallback for mainland mobile networks: friendly green receipt code card!
+  btn.textContent = "已完成 · 复制短码 ✓";
+  if (state.idx === PAIRS.length - 1) nextBtn.textContent = "已完成 · 复制短码 ✓";
   const wrap = document.getElementById("resultBoxWrap");
   const ta = document.getElementById("resultText");
   wrap.style.display = "block";
   ta.value = shortCode;
+  let copied = false;
   try {{
     if (navigator.clipboard && navigator.clipboard.writeText) {{
       await navigator.clipboard.writeText(shortCode);
+      copied = true;
     }}
   }} catch (e) {{}}
+  if (copied) {{
+    document.getElementById("copyStatus").textContent =
+      `✅ 答题完成（${{doneCount}}/${{PAIRS.length}} 题）！短码已自动复制，直接回微信粘贴发回即可：`;
+  }} else {{
+    document.getElementById("copyStatus").textContent =
+      `✅ 答题完成（${{doneCount}}/${{PAIRS.length}} 题）！点下面「一键复制短码」发回微信即可：`;
+  }}
   window.scrollTo({{ top: 0, behavior: "smooth" }});
 }}
 
