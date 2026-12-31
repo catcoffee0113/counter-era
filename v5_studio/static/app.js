@@ -124,12 +124,17 @@
       .join("\n");
     const q = (snap.director_queue || []).map((x) => `${x.target_chapter ? "Ch" + x.target_chapter : "下章"}:${x.instruction}`);
 
+    const sp = (p) => {
+      const s = String(p || "").replace(/\\/g, "/");
+      const m = s.match(/(?:examples|workspaces|v5_books|experiments)\/.*$/);
+      return m ? `./${m[0]}` : s;
+    };
     return [
       `# 逆世纪 // COUNTER-ERA 终控台实时交接上下文`,
       `- 书名：《${snap.book_title || ""}》 (${snap.pov_mode || "first_person"})`,
-      `- 隔离工作区：${snap.work_dir || ""}`,
+      `- 隔离工作区：${sp(snap.work_dir)}`,
       `- 本地控制总线：${window.location.origin} (Manifest: ${window.location.origin}/api/agent/schema)`,
-      `- 命令行直控：python D:\\MyMidleAi\\v5_studio\\v5ctl.py <status|roll|stop|cmd|spark|audit|patch>`,
+      `- 命令行直控：python v5_studio/v5ctl.py <status|roll|stop|cmd|spark|audit|patch>`,
       `- GPU 实时状态：${gpu.alive ? `RUNNING PID ${gpu.pid} · Ch ${gpu.current_chapter} · ${gpu.substage}` : "IDLE 待命"}`,
       `- 进度指标：${st.chapter_count || 0}/${st.total_target_chapters || 360} 章 | 累计 ${st.total_pure_words || 0} 纯字 | 均对白 ${st.avg_dialogue_pct || 0}% | 均段 ${st.avg_para_len || 0} | 漏词 ${st.total_leaks || 0} | 套话 ${st.total_cliches || 0}`,
       `- 外部催化剂档位：${cfg.catalyst_strength || "subtle"}`,
@@ -139,15 +144,21 @@
     ].join("\n");
   }
 
+  function displayWorkDir(p) {
+    const s = String(p || "").replace(/\\/g, "/");
+    const m = s.match(/(?:examples|workspaces|v5_books|experiments)\/.*$/);
+    return m ? `./${m[0]}` : s;
+  }
+
   function buildAiTakeoverPrompt() {
     const snap = state.snap || {};
     return [
-      `你现在可以通过本地控制总线直接操作我的「逆世纪 // COUNTER-ERA V5 终控台」（书目《${snap.book_title || ""}》，工作区 ${snap.work_dir || ""}）：`,
-      `1. 查实时进度：python D:\\MyMidleAi\\v5_studio\\v5ctl.py status`,
-      `2. 下发导演指令/热注入（无需停机）：python D:\\MyMidleAi\\v5_studio\\v5ctl.py cmd "下一章..."`,
-      `3. 抽外部催化剂：python D:\\MyMidleAi\\v5_studio\\v5ctl.py spark --web  或  cmd "/catalyst subtle"`,
-      `4. 0ms 护栏审计：python D:\\MyMidleAi\\v5_studio\\v5ctl.py audit <章号>`,
-      `5. 精确微创改稿：python D:\\MyMidleAi\\v5_studio\\v5ctl.py patch <章号> --old "原句" --new "新句"`,
+      `你现在可以通过本地控制总线直接操作我的「逆世纪 // COUNTER-ERA V5 终控台」（书目《${snap.book_title || ""}》，工作区 ${displayWorkDir(snap.work_dir)}）：`,
+      `1. 查实时进度：python v5_studio/v5ctl.py status`,
+      `2. 下发导演指令/热注入（无需停机）：python v5_studio/v5ctl.py cmd "下一章..."`,
+      `3. 抽外部催化剂：python v5_studio/v5ctl.py spark --web  或  cmd "/catalyst subtle"`,
+      `4. 0ms 护栏审计：python v5_studio/v5ctl.py audit <章号>`,
+      `5. 精确微创改稿：python v5_studio/v5ctl.py patch <章号> --old "原句" --new "新句"`,
       `6. HTTP API 自描述清单：GET ${window.location.origin}/api/agent/schema`,
       `（注意严格遵守 V4 冻结区隔离原则，不要中断正在运行的连跑进程，除非我要求安全停止。）`,
     ].join("\n");
@@ -238,7 +249,7 @@
     $("chapterCountBadge").textContent = `${st.chapter_count || 0} CH`;
     if ($("railChapterBadge")) $("railChapterBadge").textContent = String(st.chapter_count || 0);
     if ($("activeBookRibbon")) $("activeBookRibbon").textContent = `《${snap.book_title || ""}》`;
-    if ($("sbWorkDir")) $("sbWorkDir").textContent = snap.work_dir || "";
+    if ($("sbWorkDir")) $("sbWorkDir").textContent = displayWorkDir(snap.work_dir);
 
     $("povTag").textContent = snap.pov_mode === "first_person" ? "1ST POV · 我" : "3RD POV";
     $("statTotalWords").textContent = Number(st.total_pure_words || 0).toLocaleString();
@@ -475,7 +486,7 @@
               <span class="risk-tag ${isAct ? "aleph" : "he"}">${isAct ? "ACTIVE · 当前连载" : "CHAMBER"}</span>
             </div>
             <div class="shelf-title">${esc(b.label)}</div>
-            <div class="shelf-path" title="${esc(b.work_dir)}">${esc(b.work_dir)}</div>
+            <div class="shelf-path" title="${esc(displayWorkDir(b.work_dir))}">${esc(displayWorkDir(b.work_dir))}</div>
           </div>`;
       })
       .join("");
@@ -831,7 +842,7 @@
       let html = `<div class="diff-list">`;
       if (decs.length === 0 && diffs.length === 0) {
         html += `<div class="diff-card"><div class="diff-card-head"><span>✓ 本章初稿零缺陷直出，完整保留全部活人毛边</span></div></div>`;
-      } else {
+      } else if (decs.length > 0) {
         for (const d of decs) {
           const badge =
             d.status === "applied"
@@ -845,6 +856,19 @@
               </div>
               <div class="diff-before">- ${esc(d.original || "")}</div>
               <div class="diff-after">+ ${esc(d.patched || "")}</div>
+            </div>`;
+        }
+      } else {
+        for (const df of diffs) {
+          const label = df.op === "replace" ? "Stage-4 局部微创替换" : df.op === "delete" ? "Stage-4 冗余清理" : "Stage-4 补全";
+          html += `
+            <div class="diff-card">
+              <div class="diff-card-head">
+                <span>第 ${(df.raw_index ?? 0) + 1} 段 · ${esc(label)}</span>
+                <span class="pill green">✓ 已采纳</span>
+              </div>
+              ${df.before ? `<div class="diff-before">- ${esc(df.before)}</div>` : ""}
+              ${df.after ? `<div class="diff-after">+ ${esc(df.after)}</div>` : ""}
             </div>`;
         }
       }
@@ -998,11 +1022,11 @@
     if ($("patchChInput") && !$("patchChInput").value) $("patchChInput").value = String(latestCh);
     $("agentCliRecipes").textContent = [
       `# 1. CLI 直控（零鼠标、零截屏，AI 助手最稳接入方式）`,
-      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py status`,
-      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py spark --web`,
-      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py cmd "/catalyst subtle"`,
-      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py audit ${latestCh}`,
-      `python D:\\MyMidleAi\\v5_studio\\v5ctl.py patch ${latestCh} --old "原句" --new "修正句"`,
+      `python v5_studio/v5ctl.py status`,
+      `python v5_studio/v5ctl.py spark --web`,
+      `python v5_studio/v5ctl.py cmd "/catalyst subtle"`,
+      `python v5_studio/v5ctl.py audit ${latestCh}`,
+      `python v5_studio/v5ctl.py patch ${latestCh} --old "原句" --new "修正句"`,
       ``,
       `# 2. 原生 HTTP + JSON 总线`,
       `GET  ${origin}/api/agent/schema`,
