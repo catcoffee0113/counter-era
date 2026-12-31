@@ -35,6 +35,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 RES_DIR = HERE / "results"
 OUT_DIR = HERE / "blind_eval"
+DEFAULT_CLOUD_API = "https://counter-era-eval-worker.2807460786.workers.dev"
 
 DIMENSIONS: tuple[tuple[str, str, str], ...] = (
     ("naturalness", "去 AI 味自然度", "Naturalness (Anti-AI Slop)"),
@@ -80,6 +81,7 @@ def build_blind_eval_kit(
     exp2_path: Path | None = None,
     out_dir: Path | None = None,
     seed: int = 2026057,
+    cloud_api: str = DEFAULT_CLOUD_API,
 ) -> tuple[Path, Path]:
     src = exp2_path or (RES_DIR / "exp2_ablation_final.json")
     target_dir = out_dir or OUT_DIR
@@ -146,16 +148,17 @@ def build_blind_eval_kit(
     )
 
     html_path = target_dir / "blind_eval_app.html"
-    html_path.write_text(_render_standalone_html(public_pairs), encoding="utf-8")
+    html_path.write_text(_render_standalone_html(public_pairs, cloud_api=cloud_api), encoding="utf-8")
     return html_path, key_path
 
 
-def _render_standalone_html(public_pairs: list[dict[str, Any]]) -> str:
+def _render_standalone_html(public_pairs: list[dict[str, Any]], *, cloud_api: str = DEFAULT_CLOUD_API) -> str:
     pairs_json = json.dumps(public_pairs, ensure_ascii=False)
     dims_json = json.dumps(
         [{"id": d[0], "cn": d[1], "en": d[2]} for d in DIMENSIONS],
         ensure_ascii=False,
     )
+    submit_url = json.dumps(f"{cloud_api.rstrip('/')}/api/submit" if cloud_api else "")
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -263,14 +266,18 @@ def _render_standalone_html(public_pairs: list[dict[str, Any]]) -> str:
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span class="progress-pill" id="progPill">已完成 0 / 18 题</span>
-        <button class="nbtn primary" id="copyBtn" onclick="finishAndCopyCode()">完成并生成短码</button>
+        <button class="nbtn primary" id="submitBtn" onclick="submitToCloud()">一键提交到云端 ✓</button>
       </div>
     </div>
-    <div id="resultBoxWrap" style="display:none;margin-top:14px;padding:14px;background:#064e3b;border:1px solid #10b981;border-radius:10px;">
-      <div id="copyStatus" style="font-size:14px;color:#ecfdf5;font-weight:700;margin-bottom:8px;">感谢参与！把下面这 1 小行短码发回微信即可（不用下载任何文件）：</div>
+    <div id="successWrap" style="display:none;margin-top:14px;padding:16px;background:#064e3b;border:1px solid #10b981;border-radius:10px;color:#ecfdf5;">
+      <div id="successTitle" style="font-size:15.5px;font-weight:700;margin-bottom:4px;">✅ 提交成功！结果已自动保存到云端</div>
+      <div id="successSub" style="font-size:13px;color:#a7f3d0;">无需下载文件，也无需复制发送，直接关闭页面即可，非常感谢你的参与！</div>
+    </div>
+    <div id="resultBoxWrap" style="display:none;margin-top:14px;padding:14px;background:#451a03;border:1px solid #f59e0b;border-radius:10px;">
+      <div id="copyStatus" style="font-size:13.5px;color:#fef3c7;font-weight:700;margin-bottom:8px;">当前手机网络暂连不上云端，已自动生成 1 小行短码作为兜底，点右侧一键复制发回微信即可：</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input id="resultText" type="text" readonly style="flex:1;min-width:220px;background:#022c22;color:#6ee7b7;border:1px solid #34d399;border-radius:8px;padding:10px 12px;font-size:14px;font-family:monospace;font-weight:700;letter-spacing:0.4px;" />
-        <button class="nbtn primary" onclick="selectResultText()">一键复制</button>
+        <input id="resultText" type="text" readonly style="flex:1;min-width:220px;background:#1c1917;color:#fcd34d;border:1px solid #f59e0b;border-radius:8px;padding:10px 12px;font-size:14px;font-family:monospace;font-weight:700;letter-spacing:0.4px;" />
+        <button class="nbtn primary" onclick="selectResultText()">一键复制短码</button>
       </div>
     </div>
   </header>
@@ -305,6 +312,7 @@ def _render_standalone_html(public_pairs: list[dict[str, Any]]) -> str:
 <script>
 const PAIRS = {pairs_json};
 const DIMS = {dims_json};
+const CLOUD_SUBMIT_URL = {submit_url};
 const STORAGE_KEY = "counter_era_blind_eval_v1";
 
 let state = {{ rater_id: "", idx: 0, votes: {{}}, comments: {{}} }};
@@ -389,8 +397,8 @@ function render() {{
   document.getElementById("prevBtn").disabled = state.idx === 0;
   const nextBtn = document.getElementById("nextBtn");
   if (state.idx === PAIRS.length - 1) {{
-    nextBtn.textContent = "全部完成 · 生成回执短码 ✓";
-    nextBtn.onclick = finishAndCopyCode;
+    nextBtn.textContent = "全部完成 · 一键提交到云端 ✓";
+    nextBtn.onclick = submitToCloud;
     nextBtn.disabled = false;
   }} else {{
     nextBtn.textContent = "下一题 →";
@@ -423,8 +431,8 @@ function encodeShortCode() {{
   }});
   let bin = "";
   bytes.forEach(x => bin += String.fromCharCode(x));
-  const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  const rid = (state.rater_id || "R").replace(/[^A-Za-z0-9\u4e00-\u9fff_-]/g, "").slice(0, 12) || "R";
+  const b64 = btoa(bin).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, "");
+  const rid = (state.rater_id || "R").replace(/[^A-Za-z0-9\\u4e00-\\u9fff_-]/g, "").slice(0, 12) || "R";
   return `CE1:${{rid}}:${{b64}}`;
 }}
 
@@ -440,11 +448,14 @@ function selectResultText() {{
     ok = true;
   }}
   if (ok) {{
-    document.getElementById("copyStatus").textContent = "已复制到剪贴板！直接切回微信粘贴发给我就行，非常感谢！";
+    document.getElementById("copyStatus").textContent = "已复制兜底短码！切回微信粘贴这一行即可，非常感谢！";
   }}
 }}
 
-async function finishAndCopyCode() {{
+let submitting = false;
+
+async function submitToCloud() {{
+  if (submitting) return;
   const doneCount = PAIRS.filter(x => isDone(x.pair_id)).length;
   if (!state.rater_id) {{
     state.rater_id = "R" + (Math.floor(Math.random() * 90) + 10);
@@ -452,30 +463,73 @@ async function finishAndCopyCode() {{
     saveState();
   }}
   if (doneCount < PAIRS.length) {{
-    if (!confirm(`还有 ${{PAIRS.length - doneCount}} 题未选完，确定现在生成短码吗？`)) return;
+    if (!confirm(`还有 ${{PAIRS.length - doneCount}} 题未选完，确定现在提交吗？`)) return;
   }}
   const shortCode = encodeShortCode();
+  const payload = {{
+    schema: "counter_era_blind_eval_response_v1",
+    rater_id: state.rater_id,
+    submitted_at: new Date().toISOString(),
+    completed_pairs: doneCount,
+    total_pairs: PAIRS.length,
+    short_code: shortCode,
+    votes: state.votes,
+    comments: state.comments,
+  }};
+
+  const btn = document.getElementById("submitBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  submitting = true;
+  btn.disabled = true;
+  btn.textContent = "正在提交云端...";
+
+  let cloudOk = false;
+  let subId = "";
+  if (CLOUD_SUBMIT_URL) {{
+    try {{
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      const res = await fetch(CLOUD_SUBMIT_URL, {{
+        method: "POST",
+        headers: {{ "Content-Type": "application/json" }},
+        body: JSON.stringify(payload),
+        signal: ctrl.signal,
+      }});
+      clearTimeout(timer);
+      const data = await res.json().catch(() => ({{}}));
+      if (res.ok && data.ok) {{
+        cloudOk = true;
+        subId = data.submission_id || "";
+      }}
+    }} catch (e) {{}}
+  }}
+
+  submitting = false;
+  btn.disabled = false;
+  if (cloudOk) {{
+    btn.textContent = "已提交云端 ✓";
+    if (state.idx === PAIRS.length - 1) nextBtn.textContent = "已提交云端 ✓";
+    document.getElementById("resultBoxWrap").style.display = "none";
+    document.getElementById("successWrap").style.display = "block";
+    document.getElementById("successTitle").textContent =
+      `✅ 提交成功！（代号：${{state.rater_id}}，已完成 ${{doneCount}}/${{PAIRS.length}} 题）`;
+    document.getElementById("successSub").textContent =
+      `结果已自动保存到云端数据库（回执：${{subId.slice(0, 8)}}），不用下载文件也不用再发回，直接关闭页面即可，非常感谢！`;
+    window.scrollTo({{ top: 0, behavior: "smooth" }});
+    return;
+  }}
+
+  // Graceful offline fallback: show ultra-short 31-char receipt code
+  btn.textContent = "重试云端提交";
   const wrap = document.getElementById("resultBoxWrap");
   const ta = document.getElementById("resultText");
-  const st = document.getElementById("copyStatus");
   wrap.style.display = "block";
   ta.value = shortCode;
-  let copied = false;
   try {{
     if (navigator.clipboard && navigator.clipboard.writeText) {{
       await navigator.clipboard.writeText(shortCode);
-      copied = true;
     }}
   }} catch (e) {{}}
-  if (!copied) {{
-    ta.focus();
-    ta.select();
-    ta.setSelectionRange(0, 999);
-    try {{ copied = document.execCommand("copy"); }} catch (e) {{}}
-  }}
-  st.textContent = copied
-    ? "已自动复制回执短码！直接切回微信粘贴发送这一行即可（不用下载任何文件）："
-    : "点右侧「一键复制」或长按下方这一小行短码发回微信即可（不用下载文件）：";
   window.scrollTo({{ top: 0, behavior: "smooth" }});
 }}
 
@@ -681,6 +735,33 @@ def score_blind_eval(
     return summary
 
 
+def pull_cloud_submissions(
+    *,
+    cloud_api: str = DEFAULT_CLOUD_API,
+    secrets_file: Path,
+    save_dir: Path,
+) -> list[Path]:
+    import urllib.request
+    sec = json.loads(secrets_file.read_text(encoding="utf-8"))
+    token = str(sec.get("ADMIN_TOKEN") or "").strip()
+    if not token:
+        raise ValueError("ADMIN_TOKEN missing in secrets file")
+    url = f"{cloud_api.rstrip('/')}/api/submissions"
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}", "User-Agent": "COUNTER-ERA-Scorer/1.0"})
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    subs = data.get("submissions") or []
+    save_dir.mkdir(parents=True, exist_ok=True)
+    paths: list[Path] = []
+    for sub in subs:
+        sid = str(sub.get("submission_id") or "unknown")[:8]
+        rid = re.sub(r"[^A-Za-z0-9_-]", "_", str(sub.get("rater_id") or "R"))
+        fp = save_dir / f"cloud_{rid}_{sid}.json"
+        fp.write_text(json.dumps(sub, ensure_ascii=False, indent=2), encoding="utf-8")
+        paths.append(fp)
+    return paths
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="COUNTER-ERA Double-Blind Human Evaluation Kit")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -688,6 +769,7 @@ def main() -> None:
     p_b.add_argument("--exp2", type=Path, default=None)
     p_b.add_argument("--out", type=Path, default=None)
     p_b.add_argument("--seed", type=int, default=2026057)
+    p_b.add_argument("--cloud-api", type=str, default=DEFAULT_CLOUD_API)
 
     p_s = sub.add_parser("score", help="Score 2-3+ returned reader JSON files or CE1:... short codes")
     p_s.add_argument("--key", type=Path, default=OUT_DIR / "blind_eval_key.json")
@@ -696,9 +778,18 @@ def main() -> None:
     p_s.add_argument("--codes", nargs="*", default=[], help="Compact CE1:<rater>:<b64> receipt codes")
     p_s.add_argument("responses", type=Path, nargs="*")
 
+    p_p = sub.add_parser("pull", help="Fetch all cloud KV submissions and optionally score them immediately")
+    p_p.add_argument("--cloud-api", type=str, default=DEFAULT_CLOUD_API)
+    p_p.add_argument("--secrets", type=Path, default=Path(r"D:\MyMidleAi\counter_era_eval_worker\.secrets.local.json"))
+    p_p.add_argument("--save-dir", type=Path, default=OUT_DIR / "cloud_responses")
+    p_p.add_argument("--key", type=Path, default=OUT_DIR / "blind_eval_key.json")
+    p_p.add_argument("--score", action="store_true")
+
     args = ap.parse_args()
     if args.cmd == "build":
-        html_p, key_p = build_blind_eval_kit(exp2_path=args.exp2, out_dir=args.out, seed=args.seed)
+        html_p, key_p = build_blind_eval_kit(
+            exp2_path=args.exp2, out_dir=args.out, seed=args.seed, cloud_api=args.cloud_api
+        )
         print(f"[OK] Shareable reader questionnaire : {html_p}")
         print(f"[OK] Private answer key (DO NOT SHARE): {key_p}")
     elif args.cmd == "score":
@@ -712,6 +803,19 @@ def main() -> None:
         print(json.dumps({k: v for k, v in rep.items() if k != "latex_table"}, ensure_ascii=False, indent=2))
         print(f"\n[OK] Saved report JSON -> {args.out_json}")
         print(f"[OK] Saved LaTeX table -> {args.out_tex}")
+    elif args.cmd == "pull":
+        paths = pull_cloud_submissions(cloud_api=args.cloud_api, secrets_file=args.secrets, save_dir=args.save_dir)
+        print(f"[OK] Pulled {len(paths)} cloud submission(s) into {args.save_dir}")
+        for p in paths:
+            print("  -", p.name)
+        if args.score and paths:
+            rep = score_blind_eval(
+                key_path=args.key,
+                response_paths=paths,
+                out_json=OUT_DIR / "blind_eval_report.json",
+                out_tex=OUT_DIR / "table_human_eval.tex",
+            )
+            print(json.dumps({k: v for k, v in rep.items() if k != "latex_table"}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
