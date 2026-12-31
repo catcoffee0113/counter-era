@@ -258,21 +258,20 @@ def _render_standalone_html(public_pairs: list[dict[str, Any]]) -> str:
     </p>
     <div class="topbar">
       <div>
-        <label style="font-size:13px;color:var(--muted);margin-right:6px;">评测员代号（如 R1 / R2 / R3）：</label>
-        <input id="raterId" type="text" placeholder="请输入匿名代号，如 R1" />
+        <label style="font-size:13px;color:var(--muted);margin-right:6px;">你的昵称或代号（如 R1 / 小王）：</label>
+        <input id="raterId" type="text" placeholder="随便填个代号，如 R1" />
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span class="progress-pill" id="progPill">已完成 0 / 18 题</span>
-        <button class="nbtn primary" id="copyBtn" onclick="copyResult()">复制结果发微信</button>
-        <button class="nbtn" id="exportBtn" onclick="exportJson()">下载 JSON</button>
+        <button class="nbtn primary" id="copyBtn" onclick="finishAndCopyCode()">完成并生成短码</button>
       </div>
     </div>
-    <div id="resultBoxWrap" style="display:none;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
-        <span id="copyStatus" style="font-size:13px;color:#34d399;font-weight:600;">请长按下方文本框全选复制，直接微信发回即可：</span>
-        <button class="nbtn" style="padding:5px 10px;font-size:12px;" onclick="selectResultText()">全选文本</button>
+    <div id="resultBoxWrap" style="display:none;margin-top:14px;padding:14px;background:#064e3b;border:1px solid #10b981;border-radius:10px;">
+      <div id="copyStatus" style="font-size:14px;color:#ecfdf5;font-weight:700;margin-bottom:8px;">感谢参与！把下面这 1 小行短码发回微信即可（不用下载任何文件）：</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <input id="resultText" type="text" readonly style="flex:1;min-width:220px;background:#022c22;color:#6ee7b7;border:1px solid #34d399;border-radius:8px;padding:10px 12px;font-size:14px;font-family:monospace;font-weight:700;letter-spacing:0.4px;" />
+        <button class="nbtn primary" onclick="selectResultText()">一键复制</button>
       </div>
-      <textarea id="resultText" readonly style="width:100%;height:110px;background:#020617;color:#cbd5e1;border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11.5px;font-family:monospace;"></textarea>
     </div>
   </header>
 
@@ -388,7 +387,16 @@ function render() {{
   const doneCount = PAIRS.filter(x => isDone(x.pair_id)).length;
   document.getElementById("progPill").textContent = `已完成 ${{doneCount}} / ${{PAIRS.length}} 题`;
   document.getElementById("prevBtn").disabled = state.idx === 0;
-  document.getElementById("nextBtn").disabled = state.idx === PAIRS.length - 1;
+  const nextBtn = document.getElementById("nextBtn");
+  if (state.idx === PAIRS.length - 1) {{
+    nextBtn.textContent = "全部完成 · 生成回执短码 ✓";
+    nextBtn.onclick = finishAndCopyCode;
+    nextBtn.disabled = false;
+  }} else {{
+    nextBtn.textContent = "下一题 →";
+    nextBtn.onclick = () => move(1);
+    nextBtn.disabled = false;
+  }}
   document.getElementById("hintMsg").textContent = isDone(p.pair_id)
     ? "本题 4 项均已作答" : "请完成本题全部 4 个维度的选择";
 
@@ -400,69 +408,75 @@ function render() {{
   }}).join("");
 }}
 
-function buildPayload() {{
-  const doneCount = PAIRS.filter(x => isDone(x.pair_id)).length;
-  if (!state.rater_id) {{
-    alert("请先在顶部输入你的匿名代号（例如 R1 / R2 / R3）！");
-    raterInput.focus();
-    return null;
-  }}
-  if (doneCount < PAIRS.length) {{
-    if (!confirm(`还有 ${{PAIRS.length - doneCount}} 题未填完，确定现在提交吗？`)) return null;
-  }}
-  return {{
-    schema: "counter_era_blind_eval_response_v1",
-    rater_id: state.rater_id,
-    submitted_at: new Date().toISOString(),
-    completed_pairs: doneCount,
-    total_pairs: PAIRS.length,
-    votes: state.votes,
-    comments: state.comments,
-  }};
+function encodeShortCode() {{
+  // Pack 18 pairs x 4 dims x 2 bits = 144 bits = 18 bytes = 24 Base64URL chars!
+  const mapVal = {{ "": 0, "A": 1, "Tie": 2, "B": 3 }};
+  const bytes = new Uint8Array(PAIRS.length); // 1 byte per pair (4 dims x 2 bits)
+  PAIRS.forEach((p, i) => {{
+    const v = state.votes[p.pair_id] || {{}};
+    let b = 0;
+    DIMS.forEach((d, j) => {{
+      const code = mapVal[v[d.id] || ""] || 0;
+      b |= (code << (j * 2));
+    }});
+    bytes[i] = b;
+  }});
+  let bin = "";
+  bytes.forEach(x => bin += String.fromCharCode(x));
+  const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const rid = (state.rater_id || "R").replace(/[^A-Za-z0-9\u4e00-\u9fff_-]/g, "").slice(0, 12) || "R";
+  return `CE1:${{rid}}:${{b64}}`;
 }}
 
 function selectResultText() {{
   const ta = document.getElementById("resultText");
   ta.focus();
   ta.select();
-  try {{ document.execCommand("copy"); }} catch (e) {{}}
+  ta.setSelectionRange(0, 999);
+  let ok = false;
+  try {{ ok = document.execCommand("copy"); }} catch (e) {{}}
+  if (navigator.clipboard && navigator.clipboard.writeText) {{
+    navigator.clipboard.writeText(ta.value).catch(() => {{}});
+    ok = true;
+  }}
+  if (ok) {{
+    document.getElementById("copyStatus").textContent = "已复制到剪贴板！直接切回微信粘贴发给我就行，非常感谢！";
+  }}
 }}
 
-async function copyResult() {{
-  const payload = buildPayload();
-  if (!payload) return;
-  const compact = JSON.stringify(payload);
+async function finishAndCopyCode() {{
+  const doneCount = PAIRS.filter(x => isDone(x.pair_id)).length;
+  if (!state.rater_id) {{
+    state.rater_id = "R" + (Math.floor(Math.random() * 90) + 10);
+    raterInput.value = state.rater_id;
+    saveState();
+  }}
+  if (doneCount < PAIRS.length) {{
+    if (!confirm(`还有 ${{PAIRS.length - doneCount}} 题未选完，确定现在生成短码吗？`)) return;
+  }}
+  const shortCode = encodeShortCode();
   const wrap = document.getElementById("resultBoxWrap");
   const ta = document.getElementById("resultText");
   const st = document.getElementById("copyStatus");
   wrap.style.display = "block";
-  ta.value = compact;
+  ta.value = shortCode;
   let copied = false;
   try {{
     if (navigator.clipboard && navigator.clipboard.writeText) {{
-      await navigator.clipboard.writeText(compact);
+      await navigator.clipboard.writeText(shortCode);
       copied = true;
     }}
   }} catch (e) {{}}
   if (!copied) {{
     ta.focus();
     ta.select();
+    ta.setSelectionRange(0, 999);
     try {{ copied = document.execCommand("copy"); }} catch (e) {{}}
   }}
   st.textContent = copied
-    ? "已自动复制到剪贴板！直接切回微信粘贴发送即可（下方文本框也可手动全选复制）："
-    : "当前手机浏览器限制自动复制，请点右侧「全选文本」或长按下方方框复制后发回微信：";
+    ? "已自动复制回执短码！直接切回微信粘贴发送这一行即可（不用下载任何文件）："
+    : "点右侧「一键复制」或长按下方这一小行短码发回微信即可（不用下载文件）：";
   window.scrollTo({{ top: 0, behavior: "smooth" }});
-}}
-
-function exportJson() {{
-  const payload = buildPayload();
-  if (!payload) return;
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {{ type: "application/json" }});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `blind_eval_${{state.rater_id.replace(/[^A-Za-z0-9_-]/g, "_")}}.json`;
-  a.click();
 }}
 
 render();
@@ -514,17 +528,50 @@ def _fleiss_kappa(matrix: list[list[str]], labels: tuple[str, ...] = ("Win", "Ti
     return (pbar - pe) / (1.0 - pe)
 
 
+def decode_short_code(code: str, n_pairs: int = 18) -> dict[str, Any]:
+    """Decode compact 30-char receipt code ``CE1:<rater_id>:<base64url>`` into standard response dict."""
+    import base64
+    s = str(code or "").strip()
+    parts = s.split(":", 2)
+    if len(parts) != 3 or parts[0] != "CE1":
+        raise ValueError(f"Invalid COUNTER-ERA receipt code: {s!r}")
+    rater_id, b64 = parts[1], parts[2]
+    pad = "=" * ((4 - len(b64) % 4) % 4)
+    raw = base64.urlsafe_b64decode(b64 + pad)
+    rev = {1: "A", 2: "Tie", 3: "B"}
+    votes: dict[str, dict[str, str]] = {}
+    for i in range(min(len(raw), n_pairs)):
+        pid = f"P{i + 1:02d}"
+        byte = raw[i]
+        pv: dict[str, str] = {}
+        for j, (dim_id, _, _) in enumerate(DIMENSIONS):
+            v = (byte >> (j * 2)) & 0x3
+            if v in rev:
+                pv[dim_id] = rev[v]
+        votes[pid] = pv
+    return {"schema": "counter_era_blind_eval_response_v1", "rater_id": rater_id, "votes": votes}
+
+
 def score_blind_eval(
     *,
     key_path: Path,
-    response_paths: list[Path],
+    response_paths: list[Path] | None = None,
+    short_codes: list[str] | None = None,
     out_json: Path | None = None,
     out_tex: Path | None = None,
 ) -> dict[str, Any]:
     key_data = json.loads(key_path.read_text(encoding="utf-8"))
     key_pairs = key_data["pairs"]
-    responses = [json.loads(p.read_text(encoding="utf-8")) for p in response_paths]
-    rater_ids = [str(r.get("rater_id") or p.stem) for r, p in zip(responses, response_paths)]
+    responses: list[dict[str, Any]] = []
+    rater_ids: list[str] = []
+    for p in response_paths or []:
+        r = json.loads(p.read_text(encoding="utf-8"))
+        responses.append(r)
+        rater_ids.append(str(r.get("rater_id") or p.stem))
+    for sc in short_codes or []:
+        r = decode_short_code(sc, n_pairs=len(key_pairs))
+        responses.append(r)
+        rater_ids.append(str(r.get("rater_id") or "R"))
 
     def map_vote(pid: str, raw_choice: str) -> str:
         if raw_choice == "Tie":
@@ -642,11 +689,12 @@ def main() -> None:
     p_b.add_argument("--out", type=Path, default=None)
     p_b.add_argument("--seed", type=int, default=2026057)
 
-    p_s = sub.add_parser("score", help="Score 2-3+ returned reader JSON files against blind_eval_key.json")
+    p_s = sub.add_parser("score", help="Score 2-3+ returned reader JSON files or CE1:... short codes")
     p_s.add_argument("--key", type=Path, default=OUT_DIR / "blind_eval_key.json")
     p_s.add_argument("--out-json", type=Path, default=OUT_DIR / "blind_eval_report.json")
     p_s.add_argument("--out-tex", type=Path, default=OUT_DIR / "table_human_eval.tex")
-    p_s.add_argument("responses", type=Path, nargs="+")
+    p_s.add_argument("--codes", nargs="*", default=[], help="Compact CE1:<rater>:<b64> receipt codes")
+    p_s.add_argument("responses", type=Path, nargs="*")
 
     args = ap.parse_args()
     if args.cmd == "build":
@@ -657,6 +705,7 @@ def main() -> None:
         rep = score_blind_eval(
             key_path=args.key,
             response_paths=args.responses,
+            short_codes=args.codes,
             out_json=args.out_json,
             out_tex=args.out_tex,
         )
