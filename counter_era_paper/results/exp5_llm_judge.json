@@ -2819,169 +2819,192 @@
     }
   },
   "pilot_human": {
-    "n_raters": 1,
+    "n_raters": 2,
     "raters": [
-      "11"
+      "11",
+      "芜湖"
     ],
     "comparisons": {
       "E5_vs_E0": {
         "naturalness": {
-          "wins": 3,
-          "ties": 2,
-          "losses": 4,
-          "total": 9,
-          "win_pct": 33.3,
-          "tie_pct": 22.2,
-          "loss_pct": 44.4,
-          "non_loss_pct": 55.6,
-          "sign_test_p": 1.0
+          "wins": 5,
+          "ties": 6,
+          "losses": 7,
+          "total": 18,
+          "win_pct": 27.8,
+          "tie_pct": 33.3,
+          "loss_pct": 38.9,
+          "non_loss_pct": 61.1,
+          "sign_test_p": 0.7744
         },
         "dialogue": {
-          "wins": 5,
-          "ties": 4,
-          "losses": 0,
-          "total": 9,
-          "win_pct": 55.6,
+          "wins": 7,
+          "ties": 8,
+          "losses": 3,
+          "total": 18,
+          "win_pct": 38.9,
           "tie_pct": 44.4,
-          "loss_pct": 0.0,
-          "non_loss_pct": 100.0,
-          "sign_test_p": 0.0625
+          "loss_pct": 16.7,
+          "non_loss_pct": 83.3,
+          "sign_test_p": 0.3438
         },
         "pacing": {
-          "wins": 4,
-          "ties": 2,
-          "losses": 3,
-          "total": 9,
-          "win_pct": 44.4,
-          "tie_pct": 22.2,
+          "wins": 6,
+          "ties": 6,
+          "losses": 6,
+          "total": 18,
+          "win_pct": 33.3,
+          "tie_pct": 33.3,
           "loss_pct": 33.3,
           "non_loss_pct": 66.7,
           "sign_test_p": 1.0
         },
         "overall": {
-          "wins": 3,
-          "ties": 6,
-          "losses": 0,
-          "total": 9,
-          "win_pct": 33.3,
-          "tie_pct": 66.7,
-          "loss_pct": 0.0,
-          "non_loss_pct": 100.0,
-          "sign_test_p": 0.25
+          "wins": 5,
+          "ties": 10,
+          "losses": 3,
+          "total": 18,
+          "win_pct": 27.8,
+          "tie_pct": 55.6,
+          "loss_pct": 16.7,
+          "non_loss_pct": 83.3,
+          "sign_test_p": 0.7266
         }
       },
       "E5_vs_E1": {
         "naturalness": {
-          "wins": 3,
-          "ties": 4,
-          "losses": 2,
-          "total": 9,
-          "win_pct": 33.3,
-          "tie_pct": 44.4,
-          "loss_pct": 22.2,
-          "non_loss_pct": 77.8,
+          "wins": 4,
+          "ties": 9,
+          "losses": 5,
+          "total": 18,
+          "win_pct": 22.2,
+          "tie_pct": 50.0,
+          "loss_pct": 27.8,
+          "non_loss_pct": 72.2,
           "sign_test_p": 1.0
         },
         "dialogue": {
-          "wins": 1,
-          "ties": 8,
-          "losses": 0,
-          "total": 9,
+          "wins": 2,
+          "ties": 13,
+          "losses": 3,
+          "total": 18,
           "win_pct": 11.1,
-          "tie_pct": 88.9,
-          "loss_pct": 0.0,
-          "non_loss_pct": 100.0,
+          "tie_pct": 72.2,
+          "loss_pct": 16.7,
+          "non_loss_pct": 83.3,
           "sign_test_p": 1.0
         },
         "pacing": {
-          "wins": 1,
-          "ties": 4,
-          "losses": 4,
-          "total": 9,
+          "wins": 2,
+          "ties": 9,
+          "losses": 7,
+          "total": 18,
           "win_pct": 11.1,
-          "tie_pct": 44.4,
-          "loss_pct": 44.4,
-          "non_loss_pct": 55.6,
-          "sign_test_p": 0.375
+          "tie_pct": 50.0,
+          "loss_pct": 38.9,
+          "non_loss_pct": 61.1,
+          "sign_test_p": 0.1797
         },
         "overall": {
-          "wins": 1,
-          "ties": 8,
-          "losses": 0,
-          "total": 9,
+          "wins": 2,
+          "ties": 13,
+          "losses": 3,
+          "total": 18,
           "win_pct": 11.1,
-          "tie_pct": 88.9,
-          "loss_pct": 0.0,
-          "non_loss_pct": 100.0,
+          "tie_pct": 72.2,
+          "loss_pct": 16.7,
+          "non_loss_pct": 83.3,
           "sign_test_p": 1.0
         }
+      }
+    },
+    "inter_human_agreement": {
+      "naturalness": {
+        "exact_agreement_pct": 50.0,
+        "non_contradiction_pct": 77.8,
+        "cohens_kappa": 0.25
+      },
+      "dialogue": {
+        "exact_agreement_pct": 50.0,
+        "non_contradiction_pct": 77.8,
+        "cohens_kappa": 0.182
+      },
+      "pacing": {
+        "exact_agreement_pct": 38.9,
+        "non_contradiction_pct": 77.8,
+        "cohens_kappa": 0.07
+      },
+      "overall": {
+        "exact_agreement_pct": 50.0,
+        "non_contradiction_pct": 88.9,
+        "cohens_kappa": 0.129
       }
     },
     "alignment_with_judges": {
       "deepseek-v4.1-flash": {
         "naturalness": {
-          "exact_agreement_pct": 22.2,
-          "non_contradiction_pct": 66.7,
-          "cohens_kappa": -0.167
+          "exact_agreement_pct": 25.0,
+          "non_contradiction_pct": 77.8,
+          "cohens_kappa": -0.125
         },
         "dialogue": {
-          "exact_agreement_pct": 16.7,
-          "non_contradiction_pct": 100.0,
-          "cohens_kappa": -0.25
+          "exact_agreement_pct": 22.2,
+          "non_contradiction_pct": 91.7,
+          "cohens_kappa": -0.143
         },
         "pacing": {
-          "exact_agreement_pct": 38.9,
-          "non_contradiction_pct": 88.9,
-          "cohens_kappa": 0.112
+          "exact_agreement_pct": 33.3,
+          "non_contradiction_pct": 86.1,
+          "cohens_kappa": 0.029
         },
         "overall": {
-          "exact_agreement_pct": 38.9,
-          "non_contradiction_pct": 100.0,
-          "cohens_kappa": -0.021
+          "exact_agreement_pct": 33.3,
+          "non_contradiction_pct": 91.7,
+          "cohens_kappa": -0.046
         }
       },
       "glm-5.3-flash": {
         "naturalness": {
           "exact_agreement_pct": 27.8,
-          "non_contradiction_pct": 77.8,
-          "cohens_kappa": -0.083
+          "non_contradiction_pct": 80.6,
+          "cohens_kappa": -0.04
         },
         "dialogue": {
-          "exact_agreement_pct": 33.3,
-          "non_contradiction_pct": 100.0,
-          "cohens_kappa": 0.122
+          "exact_agreement_pct": 25.0,
+          "non_contradiction_pct": 88.9,
+          "cohens_kappa": -0.006
         },
         "pacing": {
-          "exact_agreement_pct": 33.3,
+          "exact_agreement_pct": 30.6,
           "non_contradiction_pct": 83.3,
-          "cohens_kappa": 0.031
+          "cohens_kappa": -0.011
         },
         "overall": {
-          "exact_agreement_pct": 38.9,
-          "non_contradiction_pct": 100.0,
-          "cohens_kappa": 0.092
+          "exact_agreement_pct": 33.3,
+          "non_contradiction_pct": 91.7,
+          "cohens_kappa": 0.031
         }
       },
       "gemini-4-carbon": {
         "naturalness": {
-          "exact_agreement_pct": 22.2,
-          "non_contradiction_pct": 72.2,
-          "cohens_kappa": -0.167
+          "exact_agreement_pct": 25.0,
+          "non_contradiction_pct": 83.3,
+          "cohens_kappa": -0.125
         },
         "dialogue": {
-          "exact_agreement_pct": 33.3,
-          "non_contradiction_pct": 94.4,
-          "cohens_kappa": 0.053
+          "exact_agreement_pct": 38.9,
+          "non_contradiction_pct": 91.7,
+          "cohens_kappa": 0.114
         },
         "pacing": {
-          "exact_agreement_pct": 33.3,
-          "non_contradiction_pct": 72.2,
-          "cohens_kappa": -0.005
+          "exact_agreement_pct": 38.9,
+          "non_contradiction_pct": 80.6,
+          "cohens_kappa": 0.106
         },
         "overall": {
-          "exact_agreement_pct": 27.8,
-          "non_contradiction_pct": 100.0,
-          "cohens_kappa": -0.017
+          "exact_agreement_pct": 30.6,
+          "non_contradiction_pct": 94.4,
+          "cohens_kappa": -0.002
         }
       }
     }

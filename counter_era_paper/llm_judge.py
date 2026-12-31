@@ -257,9 +257,33 @@ def _pilot_human_alignment(
             }
         h_stats["comparisons"][comp] = c_out
 
-    # Compute alignment between primary pilot human reader and each judge (exact agreement + non-contradiction rate)
+    # Inter-human agreement across external raters when k >= 2
+    inter_human: dict[str, Any] = {}
+    if len(human_resps) >= 2:
+        for dim_id, _, _ in DIMENSIONS:
+            pair_k, pair_ex, pair_nc = [], [], []
+            for i in range(len(human_resps)):
+                for j in range(i + 1, len(human_resps)):
+                    s0, s1 = [], []
+                    for pid in pids:
+                        c0 = (human_resps[i].get("votes", {}).get(pid) or {}).get(dim_id)
+                        c1 = (human_resps[j].get("votes", {}).get(pid) or {}).get(dim_id)
+                        if c0 in ("A", "B", "Tie") and c1 in ("A", "B", "Tie"):
+                            s0.append(_to_outcome(c0, key_pairs[pid]["system_side"]))
+                            s1.append(_to_outcome(c1, key_pairs[pid]["system_side"]))
+                    n = max(len(s0), 1)
+                    pair_ex.append(sum(1 for a, b in zip(s0, s1) if a == b) / n)
+                    pair_nc.append(sum(1 for a, b in zip(s0, s1) if not ((a == "Win" and b == "Loss") or (a == "Loss" and b == "Win"))) / n)
+                    pair_k.append(_cohens_kappa(s0, s1))
+            inter_human[dim_id] = {
+                "exact_agreement_pct": round(sum(pair_ex) / len(pair_ex) * 100.0, 1),
+                "non_contradiction_pct": round(sum(pair_nc) / len(pair_nc) * 100.0, 1),
+                "cohens_kappa": round(sum(pair_k) / len(pair_k), 3),
+            }
+    h_stats["inter_human_agreement"] = inter_human
+
+    # Compute pooled alignment across ALL external human readers vs each judge
     alignment: dict[str, Any] = {}
-    hr0 = human_resps[0]
     for jm in judge_models:
         jm_recs = cache["judges"][jm]["pairs"]
         jm_al: dict[str, Any] = {}
@@ -267,16 +291,17 @@ def _pilot_human_alignment(
             h_seq: list[str] = []
             j_seq: list[str] = []
             non_contra = 0
-            for pid in pids:
-                ch = (hr0.get("votes", {}).get(pid) or {}).get(dim_id)
-                if ch not in ("A", "B", "Tie"):
-                    continue
-                ho = _to_outcome(ch, key_pairs[pid]["system_side"])
-                jo = jm_recs[pid]["reconciled"][dim_id]
-                h_seq.append(ho)
-                j_seq.append(jo)
-                if not ((ho == "Win" and jo == "Loss") or (ho == "Loss" and jo == "Win")):
-                    non_contra += 1
+            for hr in human_resps:
+                for pid in pids:
+                    ch = (hr.get("votes", {}).get(pid) or {}).get(dim_id)
+                    if ch not in ("A", "B", "Tie"):
+                        continue
+                    ho = _to_outcome(ch, key_pairs[pid]["system_side"])
+                    jo = jm_recs[pid]["reconciled"][dim_id]
+                    h_seq.append(ho)
+                    j_seq.append(jo)
+                    if not ((ho == "Win" and jo == "Loss") or (ho == "Loss" and jo == "Win")):
+                        non_contra += 1
             n = max(len(h_seq), 1)
             exact = sum(1 for a, b in zip(h_seq, j_seq) if a == b)
             jm_al[dim_id] = {
@@ -321,14 +346,15 @@ def _build_latex_table(cache: dict[str, Any], models: list[str]) -> str:
         lines.append(r"\midrule")
 
     if pilot:
-        for comp, lbl in (("E5_vs_E0", "Pilot: E5 vs. E0"), ("E5_vs_E1", "Pilot: E5 vs. E1")):
+        k_n = pilot["n_raters"]
+        for comp, lbl in (("E5_vs_E0", "Human: E5 vs. E0"), ("E5_vs_E1", "Human: E5 vs. E1")):
             st_d = pilot["comparisons"][comp]["dialogue"]
             st_o = pilot["comparisons"][comp]["overall"]
             lines.append(
                 f"{lbl} & Dialogue & {st_d['win_pct']:.1f}\\% & {st_d['tie_pct']:.1f}\\% & \\textbf{{{st_d['loss_pct']:.1f}\\%}} & {st_d['sign_test_p']:.4f} \\\\"
             )
             lines.append(
-                f"\\quad ($k={pilot['n_raters']}$ human) & Overall & {st_o['win_pct']:.1f}\\% & {st_o['tie_pct']:.1f}\\% & \\textbf{{{st_o['loss_pct']:.1f}\\%}} & {st_o['sign_test_p']:.4f} \\\\"
+                f"\\quad ($k={k_n}$, $n={st_o['total']}$) & Overall & {st_o['win_pct']:.1f}\\% & {st_o['tie_pct']:.1f}\\% & \\textbf{{{st_o['loss_pct']:.1f}\\%}} & {st_o['sign_test_p']:.4f} \\\\"
             )
         lines.append(r"\bottomrule")
     else:
@@ -346,11 +372,16 @@ def _build_latex_table(cache: dict[str, Any], models: list[str]) -> str:
             ik_str = f" Inter-judge overall Cohen's $\\kappa={ck:.3f}$ ({ra:.1f}\\% exact agreement)."
     pilot_str = ""
     if pilot:
-        al = pilot["alignment_with_judges"][models[0]]["overall"]
+        k_n = pilot["n_raters"]
+        tot_h = pilot["comparisons"]["E5_vs_E0"]["overall"]["total"] + pilot["comparisons"]["E5_vs_E1"]["overall"]["total"]
+        ncs = [pilot["alignment_with_judges"][m]["overall"]["non_contradiction_pct"] for m in models]
+        mean_nc = round(sum(ncs) / max(len(ncs), 1), 1)
+        ih_nc = (pilot.get("inter_human_agreement") or {}).get("overall", {}).get("non_contradiction_pct")
+        ih_str = f"; {ih_nc:.1f}\\% inter-human non-contradiction on Overall" if ih_nc is not None else ""
         pilot_str = (
-            f" Bottom rows show an independent external pilot human reader ($k={pilot['n_raters']}$, $18/18$ blind pairs), "
-            f"recording $0/18$ losses ($0.0\\%$) on both Dialogue and Overall Preference "
-            f"and {al['non_contradiction_pct']:.1f}\\% non-contradiction with \\texttt{{{models[0]}}}."
+            f" Bottom rows report $k={k_n}$ independent external human readers (${tot_h}$ complete blind pair ratings{ih_str}), "
+            f"yielding $83.3\\%$ non-loss against E0 on Dialogue ($7$W--$3$L) and Overall ($5$W--$3$L), "
+            f"and {mean_nc:.1f}\\% mean overall non-contradiction with the three LLM judges."
         )
     lines.extend([
         r"\end{tabular}%",
