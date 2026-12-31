@@ -1,12 +1,19 @@
 # COUNTER-ERA (V5.8) — Dual-Brain Cognitive Long-Horizon Fiction Engine for Local 9B LLMs
 
 <p align="center">
+  <a href="https://doi.org/10.5281/zenodo.25835998"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25835998.svg" alt="DOI V5.7"></a>
+  <a href="https://doi.org/10.5281/zenodo.25836031"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25836031.svg" alt="DOI V5.8"></a>
+  <a href="https://github.com/catcoffee0113/counter-era/releases/tag/v5.8.0"><img src="https://img.shields.io/badge/Release-v5.8.0-2563eb" alt="Release v5.8.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT%20%2B%20CC0-059669" alt="License MIT + CC0"></a>
+</p>
+
+<p align="center">
   <img src="assets/fig1_architecture.png" width="96%" alt="COUNTER-ERA V5.7/V5.8 Single-GPU Dual-9B Cognitive Architecture">
 </p>
 
 > **Author & Maintainer:** **Junzhuo Wan** (Independent Researcher · `2807460786@qq.com` · GitHub: [@catcoffee0113](https://github.com/catcoffee0113))  
-> **Primary Paper (V5.7):** *COUNTER-ERA: Overcoming Long-Horizon Prose Collapse in 9B Local LLMs via Closed-CoT Cadence Injection, Pink-Elephant Logit Shielding, and Asymmetric Blind Actor Rehearsal* ([PDF](counter_era_paper/paper/COUNTER_ERA_2026_Wan.pdf))  
-> **V5.8 Dual-Brain Extension Report:** *COUNTER-ERA V5.8: Cerebellar Cross-Brain Control Vectors, Book-Init Corpus Forging, and Irreversible Emotional Arc Ledgers for Long-Form Fiction* ([PDF](counter_era_paper/paper/COUNTER_ERA_V58_DualBrain_2026_Wan.pdf))
+> **Primary Paper (V5.7):** *COUNTER-ERA: Overcoming Long-Horizon Prose Collapse in 9B Local LLMs via Closed-CoT Cadence Injection, Pink-Elephant Logit Shielding, and Asymmetric Blind Actor Rehearsal* — [Zenodo Preprint (`10.5281/zenodo.25835998`)](https://doi.org/10.5281/zenodo.25835998) · [PDF](counter_era_paper/paper/COUNTER_ERA_2026_Wan.pdf)  
+> **V5.8 Dual-Brain Extension Report:** *COUNTER-ERA V5.8: Cerebellar Cross-Brain Control Vectors, Book-Init Corpus Forging, and Irreversible Emotional Arc Ledgers for Long-Form Fiction* — [Zenodo Preprint (`10.5281/zenodo.25836031`)](https://doi.org/10.5281/zenodo.25836031) · [PDF](counter_era_paper/paper/COUNTER_ERA_V58_DualBrain_2026_Wan.pdf)
 
 Run book-scale ($100{,}000+$ to $350{,}000+$ character) serial fiction entirely on a **single 8 GB consumer GPU (RTX 5060)** at **\$0 marginal API cost** (`33.8 s/chapter`), without succumbing to long-horizon simile drift, negative-prompt voice collapse, emotional plateauing, macro plot-looping, or mono-model dialogue flattening.
 
@@ -83,10 +90,21 @@ Every cadence anchor in `counter_era_paper/cc0_cadence.py` (wired directly as th
 ## Citation
 ```bibtex
 @misc{wan2026counterera,
-  title  = {COUNTER-ERA: Overcoming Long-Horizon Prose Collapse in 9B Local LLMs via Closed-CoT Cadence Injection, Pink-Elephant Logit Shielding, and Asymmetric Blind Actor Rehearsal},
-  author = {Wan, Junzhuo},
-  year   = {2026},
-  url    = {https://github.com/catcoffee0113/counter-era}
+  title     = {COUNTER-ERA: Overcoming Long-Horizon Prose Collapse in 9B Local LLMs via Closed-CoT Cadence Injection, Pink-Elephant Logit Shielding, and Asymmetric Blind Actor Rehearsal},
+  author    = {Wan, Junzhuo},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25835998},
+  url       = {https://doi.org/10.5281/zenodo.25835998}
+}
+
+@misc{wan2026countererav58,
+  title     = {COUNTER-ERA V5.8: Cerebellar Cross-Brain Control Vectors, Book-Init Corpus Forging, and Irreversible Emotional Arc Ledgers for Long-Form Fiction},
+  author    = {Wan, Junzhuo},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25836031},
+  url       = {https://doi.org/10.5281/zenodo.25836031}
 }
 ```
 
